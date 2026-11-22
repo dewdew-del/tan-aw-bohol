@@ -30,7 +30,7 @@ npm test
 ## Add your own 360° photos
 See [TOURS.md](TOURS.md).
 
-## Routing key (for Show route)
+## Routing key (for Preview route)
 1. Sign up free at https://graphhopper.com/dashboard/#/signup, then open **API Keys** in the dashboard and copy your key.
 2. In Vercel: Project → Settings → Environment Variables → add `GRAPHHOPPER_API_KEY` = your key, then redeploy.
 
