@@ -135,23 +135,25 @@ function renderDetail(s) {
 }
 
 // ---------- route preview (GraphHopper via /api/route) ----------
-let routeLayer = null;
-function clearRoute() { routeLayer?.remove(); routeLayer = null; $('route-bar').hidden = true; }
+let routeLayer = null, routeTo = null, routeFrom = null, rerouting = false;
+function clearRoute() { routeLayer?.remove(); routeLayer = routeTo = null; $('route-bar').hidden = true; }
 
-async function showRoute(from, to) {
-  $('show-route').textContent = 'Finding route…';
+// follow = redraw an open route from a new position (no detail card, no zoom change, errors stay quiet)
+async function showRoute(from, to, follow = false) {
+  if (!follow) $('show-route').textContent = 'Finding route…';
   try {
     const r = await fetch(`/api/route?from=${from.lat},${from.lon}&to=${to.lat},${to.lon}`, { signal: AbortSignal.timeout(20000) });
     const route = await r.json();
     if (!r.ok) throw new Error(route.error);
-    if (selected !== to) return; // user moved on
-    closeDetail();
+    if (follow ? routeTo !== to : selected !== to) return; // user moved on
+    if (!follow) closeDetail();
     clearRoute();
+    routeTo = to; routeFrom = from;
     routeLayer = L.layerGroup([
       L.polyline(route.coords, { pane: 'route', color: '#fff', weight: 9, opacity: 0.9, interactive: false }),
       L.polyline(route.coords, { pane: 'route', color: '#0e7c86', weight: 5, interactive: false }),
     ]).addTo(map);
-    map.fitBounds(L.latLngBounds(route.coords), { paddingTopLeft: [40, 40], paddingBottomRight: [40, 120] });
+    if (!follow) map.fitBounds(L.latLngBounds(route.coords), { paddingTopLeft: [40, 40], paddingBottomRight: [40, 120] });
     $('route-bar').hidden = false;
     $('route-bar').innerHTML = `
       <div><b>${route.km} km · ${formatDuration(route.min)}</b><small>to ${to.name} · estimate, no live traffic</small></div>
@@ -159,7 +161,7 @@ async function showRoute(from, to) {
       <button class="x-small" type="button" id="clear-route" aria-label="Clear route">&times;</button>`;
     $('clear-route').onclick = clearRoute;
   } catch {
-    if (selected !== to) return;
+    if (follow || selected !== to) return;
     $('show-route').textContent = 'Preview route';
     toast('Route preview is not available right now. Navigate still works.');
   }
@@ -182,6 +184,11 @@ watchLocation(p => {
   if (first) {
     if (!selected) map.flyTo([me.lat, me.lon], 11);
     renderList(); if (selected) renderDetail(selected);
+  }
+  // shortcut: re-asks the router every 150 m moved (fine for a few users); snap to the line locally if traffic grows
+  if (routeTo && !rerouting && haversineKm(me, routeFrom) > 0.15) {
+    rerouting = true;
+    showRoute(me, routeTo, true).finally(() => { rerouting = false; });
   }
   if (Date.now() - lastRainCheck > 10 * 60 * 1000) {
     lastRainCheck = Date.now();
