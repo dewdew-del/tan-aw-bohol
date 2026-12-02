@@ -4,7 +4,7 @@
 
 An interactive tourism and cultural heritage map of Bohol, Philippines.
 
-- **Intro screen:** the tarsier logo, gently bobbing with a loading bar, while the photos, video and map load; shown once per visit and never longer than 6 seconds (`js/intro.js`)
+- **Intro screen:** the site name next to the tarsier logo, with a loading bar, while the photos, video and map load. The tarsier stays seated in its circle: it turns its head, blinks, twitches its ears and waves hello. Shown once per visit, never longer than 6 seconds, and still for visitors who turn on reduced motion (`js/intro.js`)
 - **Home page:** popular places and a preview of the map; **Open the map** goes to the full map page (`map.html`)
 - **Illustrated map** of 28 tourist and heritage spots (Leaflet, island outlines from OpenStreetMap), with icon pins, search and category filters
 - **Spot cards with photos:** 23 of 28 spots show a photo of the place (Wikimedia Commons, each credited on the card; sources in `images/spots/credits.json`). The 5 with no free photo show an illustrated header with their icon.
