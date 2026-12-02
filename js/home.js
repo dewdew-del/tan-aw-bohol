@@ -2,8 +2,7 @@
 import { spots } from './spots.js';
 import { tours } from './tours.js';
 import { views } from './views.js';
-import { shouldWarn } from './lib.js';
-import { loadRain, rainWarning } from './rain.js';
+import { weatherAt } from './weather.js';
 import { createBoholMap, islandBounds, spotIcon, meIcon, watchLocation } from './basemap.js';
 
 const L = window.L;
@@ -25,14 +24,12 @@ fit();
 addEventListener('resize', fit);
 for (const s of spots) L.marker([s.lat, s.lon], { icon: spotIcon(s, { has360: !!(tours[s.id] || views[s.id]) }), interactive: false, keyboard: false }).addTo(map);
 
-// ---------- location: blue dot on the preview + rain warning ----------
-let meMarker = null, checked = false;
+// ---------- location: blue dot on the preview + weather badge ----------
+let meMarker = null;
 watchLocation(p => {
   if (!meMarker) meMarker = L.marker([p.lat, p.lon], { icon: meIcon(), interactive: false, zIndexOffset: 2000 }).addTo(map);
   else meMarker.setLatLng([p.lat, p.lon]);
-  if (checked) return;
-  checked = true;
-  loadRain(p).then(sum => { $('rain-banner').hidden = !shouldWarn(sum); if (sum) $('rain-banner').textContent = rainWarning(sum); });
+  weatherAt(p);
 }, msg => {
   $('toast').textContent = msg; $('toast').hidden = false;
   setTimeout(() => { $('toast').hidden = true; }, 5000);

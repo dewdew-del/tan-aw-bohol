@@ -3,8 +3,9 @@ import { spots } from './spots.js';
 import { tours } from './tours.js';
 import { views } from './views.js';
 import { history as spotHistory } from './history.js';
-import { haversineKm, roadKm, shouldWarn, formatDuration, navLink, embedUrl } from './lib.js';
-import { loadRain, rainWarning } from './rain.js';
+import { haversineKm, roadKm, formatDuration, navLink, embedUrl } from './lib.js';
+import { loadRain } from './rain.js';
+import { weatherAt } from './weather.js';
 import { createBoholMap, islandBounds, spotIcon, meIcon, watchLocation } from './basemap.js';
 
 const L = window.L;
@@ -111,6 +112,7 @@ function renderDetail(s) {
     <header class="pop-head${s.img ? '' : ' plain'}" style="${bg}">
       <span class="kicker">${s.type}</span>
       <h3>${s.name}</h3>
+      ${s.credit ? `<small class="pop-credit">${s.credit}</small>` : ''}
     </header>
     <div class="body">
       <p class="lede">${s.desc.split('. ')[0].replace(/\.$/, '')}.</p>
@@ -175,7 +177,7 @@ function closeSearch() { $('tools').hidden = true; $('search-toggle').hidden = f
 $('tools-close').addEventListener('click', closeSearch);
 
 // ---------- location ----------
-let meMarker = null, lastRainCheck = 0;
+let meMarker = null;
 watchLocation(p => {
   const first = !me;
   me = p;
@@ -190,10 +192,7 @@ watchLocation(p => {
     rerouting = true;
     showRoute(me, routeTo, true).finally(() => { rerouting = false; });
   }
-  if (Date.now() - lastRainCheck > 10 * 60 * 1000) {
-    lastRainCheck = Date.now();
-    loadRain(me).then(sum => { $('rain-banner').hidden = !shouldWarn(sum); if (sum) $('rain-banner').textContent = rainWarning(sum); });
-  }
+  weatherAt(me);
 }, toast);
 
 // ---------- 360° walk-through ----------

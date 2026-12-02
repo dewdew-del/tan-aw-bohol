@@ -42,7 +42,9 @@ export const spots = [
   "type": "Cave",
   "lat": 9.6254774,
   "lon": 123.8009449,
-  "desc": "Cave in Dauis with a clear swimming pool inside, lit by an opening in the ceiling."
+  "desc": "Cave in Dauis with a clear swimming pool inside, lit by an opening in the ceiling.",
+  "img": "images/spots/hinagdanan-cave.jpg",
+  "credit": "Photo: Pinay06 at English Wikipedia, CC BY 2.5, Wikimedia Commons"
  },
  {
   "id": "baclayon-church",
@@ -59,7 +61,9 @@ export const spots = [
   "type": "Heritage",
   "lat": 9.6273157,
   "lon": 123.8787655,
-  "desc": "Monument in Tagbilaran for the 1565 blood compact between Datu Sikatuna and Miguel López de Legazpi."
+  "desc": "Monument in Tagbilaran for the 1565 blood compact between Datu Sikatuna and Miguel López de Legazpi.",
+  "img": "images/spots/blood-compact-shrine.jpg",
+  "credit": "Photo: AroundBohol, CC BY 4.0, Wikimedia Commons"
  },
  {
   "id": "bilar-man-made-forest",
@@ -67,7 +71,9 @@ export const spots = [
   "type": "Nature",
   "lat": 9.6672144,
   "lon": 124.0845172,
-  "desc": "Two kilometres of mahogany trees planted in the 1950s, forming a cool green tunnel along the highway."
+  "desc": "Two kilometres of mahogany trees planted in the 1950s, forming a cool green tunnel along the highway.",
+  "img": "images/spots/bilar-man-made-forest.jpg",
+  "credit": "Photo: Hannah Tessa Obedencio, CC BY-SA 4.0, Wikimedia Commons"
  },
  {
   "id": "mag-aso-falls",
@@ -75,7 +81,9 @@ export const spots = [
   "type": "Waterfall",
   "lat": 9.7843671,
   "lon": 123.9096156,
-  "desc": "Waterfall in Antequera with a pool for a short swim. Local weavers sell nito crafts nearby."
+  "desc": "Waterfall in Antequera with a pool for a short swim. Local weavers sell nito crafts nearby.",
+  "img": "images/spots/mag-aso-falls.jpg",
+  "credit": "Photo: Wolfgang Hägele, CC BY-SA 3.0, Wikimedia Commons"
  },
  {
   "id": "danao-adventure-park",
@@ -83,7 +91,9 @@ export const spots = [
   "type": "Adventure",
   "lat": 9.9578125,
   "lon": 124.1789375,
-  "desc": "Canyon park with a suislide, zipline, rappelling and a trek through the Danao gorge."
+  "desc": "Canyon park with a suislide, zipline, rappelling and a trek through the Danao gorge.",
+  "img": "images/spots/danao-adventure-park.jpg",
+  "credit": "Photo: Boholmission, CC BY-SA 3.0, Wikimedia Commons"
  },
  {
   "id": "can-umantad-falls",
@@ -99,7 +109,9 @@ export const spots = [
   "type": "Beach",
   "lat": 9.742358,
   "lon": 124.5760477,
-  "desc": "Quiet white-sand beach on the east coast of Anda, far from the crowds, with calm shallow water."
+  "desc": "Quiet white-sand beach on the east coast of Anda, far from the crowds, with calm shallow water.",
+  "img": "images/spots/anda-beach-quinale.jpg",
+  "credit": "Photo: pinay06, CC BY 2.5, Wikimedia Commons"
  },
  {
   "id": "balicasag-island",
@@ -107,7 +119,9 @@ export const spots = [
   "type": "Marine",
   "lat": 9.5161073,
   "lon": 123.6833008,
-  "desc": "Marine sanctuary off Panglao famous for snorkeling and diving over a wall of coral with turtles."
+  "desc": "Marine sanctuary off Panglao famous for snorkeling and diving over a wall of coral with turtles.",
+  "img": "images/spots/balicasag-island.jpg",
+  "credit": "Photo: Ric V Obedencio, CC BY-SA 4.0, Wikimedia Commons"
  },
  {
   "id": "panglao-church-ruins",
@@ -115,7 +129,9 @@ export const spots = [
   "type": "Heritage",
   "lat": 9.5781827,
   "lon": 123.7460353,
-  "desc": "Remains of the 1800s Spanish-era Panglao church, partly toppled by the 2013 earthquake and kept as a memorial."
+  "desc": "Remains of the 1800s Spanish-era Panglao church, partly toppled by the 2013 earthquake and kept as a memorial.",
+  "img": "images/spots/panglao-church-ruins.jpg",
+  "credit": "Photo: Lawrence Ruiz, CC BY-SA 4.0, Wikimedia Commons"
  },
  {
   "id": "dauis-church",
@@ -123,7 +139,9 @@ export const spots = [
   "type": "Heritage",
   "lat": 9.6257568,
   "lon": 123.864997,
-  "desc": "Baroque church famous for its trompe l'oeil ceiling and a well inside that stays fresh near the sea."
+  "desc": "Baroque church famous for its trompe l'oeil ceiling and a well inside that stays fresh near the sea.",
+  "img": "images/spots/dauis-church.jpg",
+  "credit": "Photo: Bengoeswhere, CC BY-SA 4.0, Wikimedia Commons"
  },
  {
   "id": "loay-church-and-clarin-ancestral-house",
@@ -131,7 +149,9 @@ export const spots = [
   "type": "Heritage",
   "lat": 9.6009426,
   "lon": 124.0118784,
-  "desc": "Loay's old stone church sits beside the Loboc River; the Clarin ancestral house nearby shows Bohol 19th-century homes."
+  "desc": "Loay's old stone church sits beside the Loboc River; the Clarin ancestral house nearby shows Bohol 19th-century homes.",
+  "img": "images/spots/loay-church-and-clarin-ancestral-house.jpg",
+  "credit": "Photo: Patrickroque01, CC BY-SA 4.0, Wikimedia Commons"
  },
  {
   "id": "sandugo-bridge-and-loboc-church",
@@ -139,7 +159,9 @@ export const spots = [
   "type": "Heritage",
   "lat": 9.6364311,
   "lon": 124.0316127,
-  "desc": "Loboc's 1602 church is known for its museum and its Children's Choir, one of the best known in the country."
+  "desc": "Loboc's 1602 church is known for its museum and its Children's Choir, one of the best known in the country.",
+  "img": "images/spots/sandugo-bridge-and-loboc-church.jpg",
+  "credit": "Photo: Philip Nalangan, CC BY 4.0, Wikimedia Commons"
  },
  {
   "id": "butterfly-conservation-center",
@@ -147,7 +169,9 @@ export const spots = [
   "type": "Wildlife",
   "lat": 9.6977537,
   "lon": 124.1003166,
-  "desc": "Small butterfly garden in Bilar where you can see the full life cycle, from egg to adult."
+  "desc": "Small butterfly garden in Bilar where you can see the full life cycle, from egg to adult.",
+  "img": "images/spots/butterfly-conservation-center.jpg",
+  "credit": "Photo: Obsidian Soul, CC BY-SA 3.0, Wikimedia Commons"
  },
  {
   "id": "python-sanctuary-corella",
@@ -163,7 +187,9 @@ export const spots = [
   "type": "Nature",
   "lat": 9.9272644,
   "lon": 124.0734043,
-  "desc": "Viewpoint park in Sagbayan with a hanging bridge and wide views of the surrounding hills."
+  "desc": "Viewpoint park in Sagbayan with a hanging bridge and wide views of the surrounding hills.",
+  "img": "images/spots/hanging-bridge-sagbayan-peak.jpg",
+  "credit": "Photo: Øyvind Holmstad, CC BY-SA 4.0, Wikimedia Commons"
  },
  {
   "id": "cabilao-island",
@@ -171,7 +197,9 @@ export const spots = [
   "type": "Marine",
   "lat": 9.8839224,
   "lon": 123.7685332,
-  "desc": "Small island off Loon known for scuba diving, especially the hammerhead sharks in season."
+  "desc": "Small island off Loon known for scuba diving, especially the hammerhead sharks in season.",
+  "img": "images/spots/cabilao-island.jpg",
+  "credit": "Photo: P199, CC BY-SA 4.0, Wikimedia Commons"
  },
  {
   "id": "lamanoc-island",
@@ -204,7 +232,9 @@ export const spots = [
   "type": "Food",
   "lat": 9.575738,
   "lon": 123.8271114,
-  "desc": "Organic farm and restaurant in Dauis with ube ice cream and a sea view."
+  "desc": "Organic farm and restaurant in Dauis with ube ice cream and a sea view.",
+  "img": "images/spots/bohol-bee-farm.jpg",
+  "credit": "Photo: Øyvind Holmstad, CC BY-SA 4.0, Wikimedia Commons"
  },
  {
   "id": "hagdan-hagdan-cave",
@@ -220,7 +250,9 @@ export const spots = [
   "type": "Heritage",
   "lat": 9.6538991,
   "lon": 123.8660481,
-  "desc": "Central plaza near the cathedral and city markets, a good first stop on a Tagbilaran walk."
+  "desc": "Central plaza near the cathedral and city markets, a good first stop on a Tagbilaran walk.",
+  "img": "images/spots/tagbilaran-city-hall-and-plaza.jpg",
+  "credit": "Photo: Patrickroque01, CC BY-SA 4.0, Wikimedia Commons"
  },
  {
   "id": "virgin-island",
@@ -228,6 +260,8 @@ export const spots = [
   "type": "Beach",
   "lat": 9.5593746,
   "lon": 123.7212789,
-  "desc": "Sandbar that appears at low tide off Panglao. Usually a stop on island-hopping tours."
+  "desc": "Sandbar that appears at low tide off Panglao. Usually a stop on island-hopping tours.",
+  "img": "images/spots/virgin-island.jpg",
+  "credit": "Photo: Qaalvin, CC BY-SA 3.0, Wikimedia Commons"
  }
 ];

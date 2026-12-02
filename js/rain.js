@@ -9,15 +9,17 @@ export async function loadRain(p) {
   const hit = cache.get(key);
   if (!hit || Date.now() - hit.at > 30 * 60 * 1000) {
     try {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&hourly=precipitation_probability&forecast_days=2&timezone=Asia%2FManila`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&hourly=precipitation_probability&current=weather_code,temperature_2m,is_day&forecast_days=2&timezone=Asia%2FManila`;
       const r = await fetch(url, { signal: AbortSignal.timeout(10000) }); // weak mobile data: don't hang forever
       if (!r.ok) throw new Error(r.status);
-      cache.set(key, { at: Date.now(), hourly: (await r.json()).hourly });
+      const j = await r.json();
+      cache.set(key, { at: Date.now(), hourly: j.hourly, current: j.current });
     } catch {
       if (!hit) return null; // offline: fall back to the older forecast if we have one
     }
   }
-  return rainSummary(cache.get(key).hourly, manilaNow());
+  const { hourly, current } = cache.get(key);
+  const sum = rainSummary(hourly, manilaNow());
+  return sum && { ...sum, code: current?.weather_code, temp: current?.temperature_2m, isDay: current?.is_day !== 0 };
 }
 
-export const rainWarning = sum => `🌧️ Heads up: ${sum.next3Max}% chance of rain near you in the next 3 hours. Bring an umbrella!`;
