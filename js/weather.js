@@ -1,4 +1,4 @@
-// Small weather badge in the bottom-left corner: the icon follows the current sky, and hovering (or tapping)
+// Small weather badge in the bottom-right corner: the icon follows the current sky, and hovering (or tapping)
 // shows the temperature and chance of rain. Starts with Tagbilaran, switches to "near you" once GPS is known.
 import { loadRain } from './rain.js';
 import { shouldWarn } from './lib.js';

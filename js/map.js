@@ -6,7 +6,7 @@ import { history as spotHistory } from './history.js';
 import { haversineKm, roadKm, formatDuration, navLink, embedUrl } from './lib.js';
 import { loadRain } from './rain.js';
 import { weatherAt } from './weather.js';
-import { createBoholMap, islandBounds, spotIcon, meIcon, watchLocation } from './basemap.js';
+import { createBoholMap, islandBounds, spotIcon, meIcon, watchLocation, ICONS } from './basemap.js';
 
 const L = window.L;
 const $ = id => document.getElementById(id);
@@ -105,11 +105,12 @@ $('backdrop').addEventListener('click', closeDetail);
 function renderDetail(s) {
   const from = fromPoint();
   const km = from && from.id !== s.id ? roadKm(haversineKm(from, s)) : null;
-  const bg = s.img ? `background-image:linear-gradient(180deg,rgba(10,30,34,0) 40%,rgba(10,30,34,.78)),url('${s.img}')` : 'background-image:linear-gradient(160deg,#2c4a3e,#14262b)';
+  const bg = s.img ? `background-image:linear-gradient(180deg,rgba(10,30,34,0) 40%,rgba(10,30,34,.78)),url('${s.img}')` : '';
   $('detail').hidden = $('backdrop').hidden = false;
   $('detail').innerHTML = `
     <button class="x" id="close-detail" type="button" aria-label="Close">&times;</button>
     <header class="pop-head${s.img ? '' : ' plain'}" style="${bg}">
+      ${s.img ? '' : `<span class="pop-icon" aria-hidden="true">${ICONS[s.type] || '📍'}</span>`}
       <span class="kicker">${s.type}</span>
       <h3>${s.name}</h3>
       ${s.credit ? `<small class="pop-credit">${s.credit}</small>` : ''}

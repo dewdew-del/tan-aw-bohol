@@ -215,7 +215,10 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 .route-bar { border-radius: 10px; }
 .route-bar .btn-solid { padding: 10px 20px; }
 .search-toggle { border-radius: 6px; font-size: .9rem; }
-.pop-head.plain { height: 150px; }
+.pop-head.plain { height: 170px; overflow: hidden; background: radial-gradient(circle at 85% 30%, #e9f4d9 0 22%, transparent 23%), linear-gradient(150deg, #b9d88c 0%, #8fc3a8 55%, #5fa9b3 100%); }
+.pop-head.plain .kicker { color: #6b3f23; }
+.pop-head.plain h3 { color: #14262b; }
+.pop-icon { position: absolute; right: 34px; top: 24px; font-size: 4.2rem; line-height: 1; filter: drop-shadow(0 6px 8px rgba(20,38,43,.18)); }
 
 /* ---------- home, guidebook style ---------- */
 .kicker { display: block; font: 600 .72rem var(--font-body); letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
@@ -274,11 +277,12 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 @keyframes music-bounce { 50% { transform: translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) { .music-btn.playing span { animation: none; } }
 
-/* weather badge, bottom-left (js/weather.js) */
-.wx { position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 1100; }
+/* weather badge, bottom-right (js/weather.js); on the map it sits above the compass and zoom buttons */
+.map-page .wx { bottom: 170px; right: 10px; }
+.wx { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 1100; }
 .wx-btn { display: flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--fg); font: 600 .95rem var(--font-body); cursor: pointer; box-shadow: 0 4px 14px rgba(20,38,43,.12); }
 .wx.warn .wx-btn { border-color: #e9b98a; }
-.wx-card { position: absolute; left: 0; bottom: calc(100% + 8px); width: 230px; padding: 14px 16px; border-radius: 14px; background: #fff; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(20,38,43,.16);
+.wx-card { position: absolute; right: 0; bottom: calc(100% + 8px); width: 230px; padding: 14px 16px; border-radius: 14px; background: #fff; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(20,38,43,.16);
   opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .18s, transform .18s; }
 .wx:hover .wx-card, .wx.open .wx-card, .wx-btn:focus-visible + .wx-card { opacity: 1; transform: none; pointer-events: auto; }
 .wx-card b { display: block; font: 600 1rem var(--font-body); }
