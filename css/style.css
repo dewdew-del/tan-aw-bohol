@@ -2,7 +2,7 @@
 :root {
   --bg: #f3f7f6; --panel: #ffffff; --fg: #14262b; --muted: #5a6f74; --sea: #cfe6ea;
   --accent: #6b3f23; --accent-2: #0e7c86; --line: #d3e0e1; --warn: #b4531a;
-  --font-head: 'Young Serif', Georgia, serif;
+  --font-head: 'Inter Tight', system-ui, sans-serif;
   --font-body: 'Figtree', system-ui, sans-serif;
   --gutter: max(16px, env(safe-area-inset-left, 0px));
   color-scheme: light;
@@ -11,7 +11,7 @@
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; scroll-padding-top: 70px; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font-body); font-synthesis: none; padding-bottom: 20px; }
-h1, h2, h3 { font-family: var(--font-head); font-synthesis: none; text-wrap: balance; margin: 0; line-height: 1.15; }
+h1, h2, h3 { font-family: var(--font-head); font-synthesis: none; letter-spacing: -0.025em; text-wrap: balance; margin: 0; line-height: 1.15; }
 a { color: var(--accent-2); }
 :focus-visible { outline: 3px solid #e8a33d; outline-offset: 2px; }
 
