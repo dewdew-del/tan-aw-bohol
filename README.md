@@ -4,12 +4,17 @@
 
 An interactive tourism and cultural heritage map of Bohol, Philippines.
 
+- **Intro screen:** the tarsier logo, gently bobbing with a loading bar, while the photos, video and map load; shown once per visit and never longer than 6 seconds (`js/intro.js`)
 - **Home page:** popular places and a preview of the map; **Open the map** goes to the full map page (`map.html`)
 - **Illustrated map** of 28 tourist and heritage spots (Leaflet, island outlines from OpenStreetMap), with icon pins, search and category filters
+- **Spot cards with photos:** 23 of 28 spots show a photo of the place (Wikimedia Commons, each credited on the card; sources in `images/spots/credits.json`). The 5 with no free photo show an illustrated header with their icon.
 - **Chance of rain** for each spot for the next 12 hours (Open-Meteo, no API key)
-- **My location (GPS, asked automatically when the site opens):** blue dot, nearest spots, distances from where you stand, and a warning when rain is likely near you in the next 3 hours. Your location stays in your browser.
+- **Weather badge** (bottom-right): the icon follows the current sky (sun, moon, partly cloudy, cloudy, rain, thunderstorm) with the temperature; hover or tap it for the chance of rain now, in the next 3 hours and for the rest of today. Shows Tagbilaran until your location is known, then "Near you".
+- **My location (GPS, asked automatically when the site opens):** blue dot, nearest spots, distances from where you stand, and the weather badge switches to your location. Your location stays in your browser.
 - **Directions:** each spot has *Preview route* (road route, distance and drive time on the map, from GraphHopper, OpenStreetMap roads; the line follows you and redraws from where you are every 150 m you move) and *Navigate* (opens Google Maps for live turn-by-turn). Zoom in close to see real streets.
 - **360° views:** 12 spots open a Google Maps 360° view inside the site (free embed, no key). 4 are walkable with arrows (Bilar forest, Loboc River, Bee Farm, Tagbilaran plaza); 8 are look-around visitor photos, credited inside each view. Your own walk-throughs in `js/tours.js` replace them (see TOURS.md).
+- **Background music:** "Kaanindot Sa Candijay" (0:47–1:30) and "Bagani" by Roel Rostata, faded in and out and played in shuffled order. It starts on the first tap or key press (browsers block sound before that), carries on between pages, and the ♪ button in the top bar turns it off or on (`js/music.js`, files in `music/`).
+- **Fonts:** Inter Tight for headings, Figtree for text (Google Fonts).
 
 BSCS 3B — Bohol Island State University.
 
