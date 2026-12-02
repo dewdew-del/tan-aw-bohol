@@ -270,7 +270,7 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 .it-arm { transform-origin: 138px 168px; transform-box: view-box; animation: it-arm-up .45s .9s cubic-bezier(.3,1.3,.6,1) both, it-wave .42s 1.35s ease-in-out 6 alternate; }
 .it-eyes { transform-origin: 100px 92px; transform-box: view-box; animation: it-blink 2.6s .7s infinite; }
 @keyframes it-look { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 55% { transform: rotate(5deg); } 75% { transform: rotate(0); } }
-@keyframes it-arm-up { from { transform: rotate(95deg); opacity: 0; } 30% { opacity: 1; } to { transform: rotate(0); } }
+@keyframes it-arm-up { from { transform: rotate(55deg); opacity: 0; } 30% { opacity: 1; } to { transform: rotate(0); } }
 @keyframes it-wave { from { transform: rotate(2deg); } to { transform: rotate(18deg); } }
 @keyframes it-blink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.08); } }
 @keyframes intro-in { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
@@ -311,3 +311,10 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 .hist .more p { margin: 0 0 12px; }
 .more small { display: block; color: var(--muted); }
 .more small a { color: var(--accent-2); }
+.it-ear { transform-box: view-box; animation: it-twitch 3.2s 1.6s ease-in-out infinite; }
+.it-ear-l { transform-origin: 62px 78px; }
+.it-ear-r { transform-origin: 138px 78px; animation-delay: 2.3s; }
+@keyframes it-twitch { 0%, 82%, 100% { transform: rotate(0); } 86% { transform: rotate(-9deg); } 90% { transform: rotate(4deg); } 94% { transform: rotate(0); } }
+.it-ear-r { animation-name: it-twitch-r; }
+@keyframes it-twitch-r { 0%, 82%, 100% { transform: rotate(0); } 86% { transform: rotate(9deg); } 90% { transform: rotate(-4deg); } 94% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .it-ear { animation: none; } }
