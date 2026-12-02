@@ -3,6 +3,7 @@ import { spots } from './spots.js';
 import { tours } from './tours.js';
 import { views } from './views.js';
 import { history as spotHistory } from './history.js';
+import { historyMore } from './history-more.js';
 import { haversineKm, roadKm, formatDuration, navLink, embedUrl } from './lib.js';
 import { loadRain } from './rain.js';
 import { weatherAt } from './weather.js';
@@ -102,6 +103,19 @@ function closeDetail() {
 }
 $('backdrop').addEventListener('click', closeDetail);
 
+const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// Longer text from Wikipedia behind a "Read more" button, headed by the article it comes from (sometimes the town, not the spot).
+function readMore(s) {
+  const m = historyMore[s.id];
+  if (!m) return '';
+  return `<button class="more-btn" type="button" aria-expanded="false" onclick="this.setAttribute('aria-expanded', this.nextElementSibling.hidden); this.nextElementSibling.hidden = !this.nextElementSibling.hidden; this.textContent = this.nextElementSibling.hidden ? 'Read more' : 'Show less'">Read more</button>
+    <div class="more" hidden>
+      <h4>About ${esc(m.title)}</h4>
+      ${m.text.split('\n\n').map(p => `<p>${esc(p)}</p>`).join('')}
+      <small>From Wikipedia: <a href="${m.url}" target="_blank" rel="noopener">${esc(m.title)}</a>, CC BY-SA 4.0.</small>
+    </div>`;
+}
+
 function renderDetail(s) {
   const from = fromPoint();
   const km = from && from.id !== s.id ? roadKm(haversineKm(from, s)) : null;
@@ -126,7 +140,7 @@ function renderDetail(s) {
         <button class="btn-text" type="button" id="show-route">Preview route</button>` : ''}
         ${tours[s.id] || views[s.id] ? `<button class="btn-text" type="button" id="walk">${tours[s.id] || views[s.id].walk ? 'Walk around in 360°' : 'Look around in 360°'}</button>` : ''}
       </div>
-      ${spotHistory[s.id] ? `<details class="hist"><summary>History and name</summary><p>${spotHistory[s.id]}</p></details>` : ''}
+      ${spotHistory[s.id] ? `<details class="hist"><summary>History and name</summary><p>${spotHistory[s.id]}</p>${readMore(s)}</details>` : ''}
     </div>`;
   $('close-detail').onclick = closeDetail;
   $('show-route')?.addEventListener('click', () => showRoute(from, s));

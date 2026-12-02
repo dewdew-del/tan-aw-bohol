@@ -293,3 +293,11 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 .wx-card dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .wx-card p { margin: 10px 0 0; color: var(--warn); font-weight: 600; font-size: .88rem; }
 @media (prefers-reduced-motion: reduce) { .wx-card { transition: none; } }
+
+/* "Read more" history from Wikipedia in the spot card */
+.more-btn { margin-top: 10px; padding: 0; border: 0; background: none; color: var(--accent-2); font: 600 .92rem var(--font-body); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.more { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.more h4 { margin: 0 0 6px; font: 700 1rem var(--font-head); }
+.hist .more p { margin: 0 0 12px; }
+.more small { display: block; color: var(--muted); }
+.more small a { color: var(--accent-2); }

@@ -8,6 +8,7 @@ An interactive tourism and cultural heritage map of Bohol, Philippines.
 - **Home page:** popular places and a preview of the map; **Open the map** goes to the full map page (`map.html`)
 - **Illustrated map** of 28 tourist and heritage spots (Leaflet, island outlines from OpenStreetMap), with icon pins, search and category filters
 - **Spot cards with photos:** 23 of 28 spots show a photo of the place (Wikimedia Commons, each credited on the card; sources in `images/spots/credits.json`). The 5 with no free photo show an illustrated header with their icon.
+- **History and Read more:** each spot card has a short history and name origin; *Read more* opens a longer text from the place's Wikipedia article (or its town's, when the spot has no article of its own), credited and linked (CC BY-SA 4.0). Refresh it with `node scripts/wiki-history.mjs`.
 - **Chance of rain** for each spot for the next 12 hours (Open-Meteo, no API key)
 - **Weather badge** (bottom-right): the icon follows the current sky (sun, moon, partly cloudy, cloudy, rain, thunderstorm) with the temperature; hover or tap it for the chance of rain now, in the next 3 hours and for the rest of today. Shows Tagbilaran until your location is known, then "Near you".
 - **My location (GPS, asked automatically when the site opens):** blue dot, nearest spots, distances from where you stand, and the weather badge switches to your location. Your location stays in your browser.
