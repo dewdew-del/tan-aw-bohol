@@ -258,15 +258,25 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 .intro-seen #intro { display: none; }
 .intro { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #e6f4f2, var(--bg) 70%); transition: opacity .45s ease, visibility .45s; }
 .intro.out { opacity: 0; visibility: hidden; }
-.intro-card { display: grid; justify-items: center; gap: 4px; text-align: center; }
-.intro-logo { width: 132px; height: 132px; margin-bottom: 14px; animation: intro-bob 2.4s ease-in-out infinite; filter: drop-shadow(0 10px 14px rgba(20,38,43,.16)); }
-.intro-card b { font: 700 1.9rem/1.1 var(--font-head); color: var(--accent); }
-.intro-card span { font-weight: 600; font-size: .78rem; letter-spacing: .32em; color: var(--accent-2); padding-left: .32em; }
-.intro-bar { display: block; width: 140px; height: 4px; margin-top: 22px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.intro-card { display: flex; align-items: center; gap: 18px; padding: 0 16px; }
+.intro-logo { width: 128px; height: auto; overflow: visible; filter: drop-shadow(0 10px 14px rgba(20,38,43,.14)); }
+.intro-text { display: grid; gap: 2px; animation: intro-in .6s .3s ease-out both; }
+.intro-text b { font: 800 2.1rem/1.05 var(--font-head); letter-spacing: -0.025em; color: var(--accent); }
+.intro-text span { font-weight: 700; font-size: .8rem; letter-spacing: .32em; color: var(--accent-2); }
+.intro-bar { display: block; width: 100%; max-width: 180px; height: 4px; margin-top: 14px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .intro-bar i { display: block; width: 40%; height: 100%; border-radius: 4px; background: var(--accent-2); animation: intro-slide 1.2s ease-in-out infinite; }
-@keyframes intro-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+/* the tarsier starts peeking over the ground, climbs out the top of the circle, then waves */
+.it-body { animation: it-rise 1.4s .2s cubic-bezier(.3,1.4,.5,1) both; }
+.it-arm { transform-origin: 138px 170px; transform-box: view-box; animation: it-arm-up .3s 1.3s ease-out both, it-wave .5s 1.6s ease-in-out 6 alternate; }
+.it-eyes { transform-origin: 100px 92px; transform-box: view-box; animation: it-blink 3.2s 2.2s infinite; }
+@keyframes it-rise { 0% { transform: translateY(62px); } 30% { transform: translateY(40px); } 100% { transform: translateY(-46px); } }
+@keyframes it-arm-up { from { transform: rotate(70deg); } to { transform: rotate(0); } }
+@keyframes it-wave { from { transform: rotate(-12deg); } to { transform: rotate(18deg); } }
+@keyframes it-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+@keyframes intro-in { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
 @keyframes intro-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
-@media (prefers-reduced-motion: reduce) { .intro-logo, .intro-bar i { animation: none; } .intro-bar i { width: 100%; opacity: .5; } }
+@media (max-width: 420px) { .intro-logo { width: 96px; } .intro-text b { font-size: 1.6rem; } .intro-text span { font-size: .68rem; } }
+@media (prefers-reduced-motion: reduce) { .it-body, .it-arm, .it-eyes, .intro-text, .intro-bar i { animation: none; } .it-body { transform: translateY(-46px); } .intro-bar i { width: 100%; opacity: .5; } }
 
 /* background music toggle (js/music.js) */
 .music-btn { margin-left: auto; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 1.1rem; cursor: pointer; display: grid; place-items: center; position: relative; }
