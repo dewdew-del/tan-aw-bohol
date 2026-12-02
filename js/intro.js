@@ -12,7 +12,7 @@
     setTimeout(() => {
       el.classList.add('out');
       setTimeout(() => el.remove(), 500);
-    }, Math.max(0, 2600 - (performance.now() - start))); // stay long enough to see the tarsier climb out and wave
+    }, Math.max(0, 2600 - (performance.now() - start))); // stay long enough to see the tarsier wave
   };
   if (document.readyState === 'complete') hide();
   else addEventListener('load', hide);
