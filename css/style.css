@@ -66,6 +66,7 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 .drawer .body p { margin: 0; }
 .drawer h3 { font-size: 1.5rem; }
 .drawer .tag { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-2); }
+.grab { display: none; }
 .drawer .x { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: #fff; color: var(--fg); font-size: 1.2rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .walk { justify-self: start; display: inline-flex; align-items: center; gap: 6px; background: var(--accent); color: #fff; border: 0; border-radius: 999px; padding: 10px 18px; font: 700 1rem var(--font-head); cursor: pointer; }
 .walk:hover { filter: brightness(1.06); }
@@ -353,7 +354,10 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 a, button { touch-action: manipulation; } /* no double-tap zoom wait on taps */
 @media (max-width: 640px) {
   /* place card is a bottom sheet, so the map and its pin stay visible above it */
-  .map-page .drawer { top: auto; bottom: 0; left: 0; transform: none; width: 100%; max-height: 66vh; max-height: 66dvh; border-radius: 16px 16px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); overscroll-behavior: contain; }
+  .map-page .drawer { top: auto; bottom: 0; left: 0; transform: none; width: 100%; height: 88vh; height: 88dvh; max-height: none; border-radius: 16px 16px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); overscroll-behavior: contain; }
+  /* handle: drag the card down to close it (js/map.js) */
+  .map-page .grab { display: block; position: absolute; top: 0; left: 0; right: 0; height: 36px; z-index: 2; cursor: grab; touch-action: none; }
+  .map-page .grab::after { content: ""; position: absolute; top: 9px; left: 50%; width: 42px; height: 5px; margin-left: -21px; border-radius: 3px; background: rgba(255,255,255,.9); box-shadow: 0 1px 4px rgba(0,0,0,.35); }
   /* nothing floats over the open card */
   .map-page:has(#detail:not([hidden])) :is(.wx, .leaflet-control-container) { display: none; }
   /* messages slide in under the top bar instead of covering the middle of the screen */

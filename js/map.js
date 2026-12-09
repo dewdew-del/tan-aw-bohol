@@ -102,8 +102,38 @@ function select(s, fly = false) {
 const sheet = matchMedia('(max-width: 640px)');
 function pinView(s, z) {
   if (!sheet.matches) return [s.lat, s.lon];
-  return map.unproject(map.project([s.lat, s.lon], z).add([0, map.getSize().y * 0.3]), z);
+  return map.unproject(map.project([s.lat, s.lon], z).add([0, map.getSize().y * 0.365]), z);
 }
+
+// phones: drag the card down by its handle to close it, like a bottom sheet
+let sheetDrag = null;
+$('detail').addEventListener('pointerdown', e => {
+  const d = $('detail');
+  if (!sheet.matches || !e.target.closest('.grab')) return;
+  sheetDrag = { y0: e.clientY, dy: 0 };
+  d.setPointerCapture(e.pointerId);
+  d.style.transition = 'none';
+});
+$('detail').addEventListener('pointermove', e => {
+  if (!sheetDrag) return;
+  sheetDrag.dy = Math.max(0, e.clientY - sheetDrag.y0); // only downwards
+  $('detail').style.transform = `translateY(${sheetDrag.dy}px)`;
+});
+const endSheetDrag = () => {
+  if (!sheetDrag) return;
+  const d = $('detail'), far = sheetDrag.dy > Math.min(140, d.offsetHeight * 0.25);
+  sheetDrag = null;
+  d.style.transition = 'transform .25s cubic-bezier(.22,.61,.36,1)';
+  if (far) {
+    d.style.transform = 'translateY(100%)';
+    setTimeout(() => { closeDetail(); d.style.transform = d.style.transition = ''; }, 250);
+  } else {
+    d.style.transform = '';
+    setTimeout(() => { d.style.transition = ''; }, 250);
+  }
+};
+$('detail').addEventListener('pointerup', endSheetDrag);
+$('detail').addEventListener('pointercancel', endSheetDrag);
 
 function closeDetail(restore = true) {
   if ($('detail').hidden) return;
@@ -135,6 +165,7 @@ function renderDetail(s) {
   const bg = s.img ? `background-image:linear-gradient(180deg,rgba(10,30,34,0) 40%,rgba(10,30,34,.78)),url('${s.img}')` : '';
   $('detail').hidden = $('backdrop').hidden = false;
   $('detail').innerHTML = `
+    <div class="grab" aria-hidden="true"></div>
     <button class="x" id="close-detail" type="button" aria-label="Close">&times;</button>
     <header class="pop-head${s.img ? ' loading' : ' plain'}" id="pop-head">
       ${s.img ? '' : `<span class="pop-icon" aria-hidden="true">${ICONS[s.type] || '📍'}</span>`}
