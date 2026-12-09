@@ -93,9 +93,16 @@ function select(s, fly = false) {
   renderDetail(s);
   // remember the view from before the first card opened, so closing can go back to it
   if (!viewBefore) viewBefore = { center: map.getCenter(), zoom: map.getZoom() };
-  if (fly) map.flyTo([s.lat, s.lon], 11.5, { duration: 0.8 });
-  else map.flyTo([s.lat, s.lon], Math.min(map.getZoom() + 1.5, 13), { duration: 0.6 }); // zoom in a little on the pin
+  const z = fly ? 11.5 : Math.min(map.getZoom() + 1.5, 13); // zoom in a little on the pin
+  map.flyTo(pinView(s, z), z, { duration: fly ? 0.8 : 0.6 });
   renderList();
+}
+
+// phones: the card is a bottom sheet, so put the pin in the strip of map above it instead of the middle
+const sheet = matchMedia('(max-width: 640px)');
+function pinView(s, z) {
+  if (!sheet.matches) return [s.lat, s.lon];
+  return map.unproject(map.project([s.lat, s.lon], z).add([0, map.getSize().y * 0.3]), z);
 }
 
 function closeDetail(restore = true) {

@@ -346,3 +346,17 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 @keyframes sk-rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes sk-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ph.loading .cap > *, .pop-head.loading > *, #detail.loading .body *, #detail.fade-in :is(.pop-head, .body), .ph.fade-in .cap { animation: none; } .ph img { transition: none; } }
+
+/* ---------- phones (desktop unchanged) ---------- */
+a, button { touch-action: manipulation; } /* no double-tap zoom wait on taps */
+@media (max-width: 640px) {
+  /* place card is a bottom sheet, so the map and its pin stay visible above it */
+  .map-page .drawer { top: auto; bottom: 0; left: 0; transform: none; width: 100%; max-height: 66vh; max-height: 66dvh; border-radius: 16px 16px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); overscroll-behavior: contain; }
+  /* nothing floats over the open card */
+  .map-page:has(#detail:not([hidden])) :is(.wx, .leaflet-control-container) { display: none; }
+  /* messages slide in under the top bar instead of covering the middle of the screen */
+  .toast { top: calc(70px + env(safe-area-inset-top, 0px)); bottom: auto; font-size: .9rem; }
+  .all-btn { min-height: 44px; padding: 10px 22px; }
+  .foot a { display: inline-block; padding: 10px 0; margin: -10px 0; }
+  .top { padding-left: max(var(--gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px)); }
+}
