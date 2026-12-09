@@ -148,7 +148,7 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 #preview-map { position: absolute; inset: 0; cursor: pointer; }
 .preview .leaflet-control-attribution { font-size: .65rem; }
 .open-map { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 800; background: var(--fg); color: #fff; font: 700 1.05rem var(--font-head); padding: 12px 26px; border-radius: 999px; box-shadow: 0 8px 24px rgba(10,30,34,.35); transition: transform .2s ease, background .2s; white-space: nowrap; }
-.preview:hover .open-map, .preview:focus-visible .open-map { background: var(--accent-2); transform: translateX(-50%) translateY(-2px); }
+.preview .open-map:hover, .preview:focus-visible .open-map { background: var(--accent-2); transform: translateX(-50%) translateY(-2px); }
 
 /* ---------- map page ---------- */
 .map-page { padding-bottom: 0; }
@@ -232,7 +232,7 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 .ph .cap span:last-child { font-size: .88rem; color: #dfe9e7; }
 .preview { border-radius: 10px; box-shadow: 0 1px 0 var(--line), 0 18px 40px rgba(10,30,34,.14); }
 .open-map { left: 24px; bottom: 24px; transform: none; border-radius: 6px; font: 600 1rem var(--font-body); padding: 13px 28px; }
-.preview:hover .open-map, .preview:focus-visible .open-map { background: var(--accent); transform: none; }
+.preview .open-map:hover, .preview:focus-visible .open-map { background: var(--accent); transform: none; }
 
 /* header slides away on scroll down, back on scroll up */
 .top { transition: transform .3s ease; }
@@ -240,7 +240,7 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 @media (prefers-reduced-motion: reduce) { .top { transition: none; } }
 /* "Open the map" centred at the bottom of the preview */
 .open-map { left: 50%; transform: translateX(-50%); }
-.preview:hover .open-map, .preview:focus-visible .open-map { transform: translateX(-50%); }
+.preview .open-map:hover, .preview:focus-visible .open-map { transform: translateX(-50%); }
 
 /* map page: header floats over the full-screen map and slides away while moving the map */
 .map-page .top { position: fixed; top: 0; left: 0; right: 0; }
