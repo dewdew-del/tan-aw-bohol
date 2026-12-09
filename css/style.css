@@ -360,5 +360,17 @@ a, button { touch-action: manipulation; } /* no double-tap zoom wait on taps */
   .toast { top: calc(70px + env(safe-area-inset-top, 0px)); bottom: auto; font-size: .9rem; }
   .all-btn { min-height: 44px; padding: 10px 22px; }
   .foot a { display: inline-block; padding: 10px 0; margin: -10px 0; }
+  /* smaller headings, logos and cards so more fits on a phone screen; body text stays the same */
+  .sec h2 { font-size: 1.3rem; }
+  .ph .cap b { font-size: 1.12rem; }
+  .ph { min-height: 230px; }
+  .flogo { width: 48px; height: 48px; }
+  .fbrand b { font-size: 1.12rem; }
+  .fbrand span { font-size: .65rem; }
+  .nlogo { width: 32px; height: 32px; }
+  .brand { font-size: .95rem; }
+  .map-page .drawer h3 { font-size: 1.3rem; }
+  .map-page .drawer .lede { font-size: .95rem; }
+  .map-page .drawer dd { font-size: 1.15rem; }
   .top { padding-left: max(var(--gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px)); }
 }
