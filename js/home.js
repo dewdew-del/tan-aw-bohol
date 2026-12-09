@@ -1,4 +1,4 @@
-// Home page: popular places, a still preview of the map, and the rain-near-you warning.
+// Home page: top places, a still preview of the map, and the rain-near-you warning.
 import { spots } from './spots.js';
 import { tours } from './tours.js';
 import { views } from './views.js';
@@ -17,9 +17,10 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connecti
   addEventListener('intro-done', () => v.play().catch(() => {}), { once: true });
 }
 
-// ---------- popular places (each opens that spot on the map page) ----------
-$('panels').innerHTML = spots.filter(s => s.img).map(s =>
-  `<a class="ph" href="map.html#${s.id}"><img src="${s.img}" alt="${s.name}" loading="lazy"><span class="cap"><span class="kicker">${s.type}${tours[s.id] || views[s.id]?.walk ? ' · 360° walk' : views[s.id] ? ' · 360° view' : ''}</span><b>${s.name}</b><span>${s.desc.split('. ')[0]}.</span></span></a>`).join('');
+// ---------- top places (each opens that spot on the map page) ----------
+const TOP = ['chocolate-hills', 'hinagdanan-cave', 'bilar-man-made-forest', 'blood-compact-shrine', 'mag-aso-falls', 'alona-beach-panglao', 'loboc-river-cruise'];
+$('panels').innerHTML = TOP.map(id => spots.find(s => s.id === id)).map(s =>
+  `<a class="ph" href="map.html#${s.id}"><img src="${s.img}" alt="${s.name}" loading="lazy"><span class="cap"><span class="kicker">${s.type}${tours[s.id] || views[s.id]?.walk ? ' · 360° walk' : views[s.id] ? ' · 360° view' : ''}</span><b>${s.name}</b><span>${s.desc.split('. ')[0].replace(/\.$/, '')}.</span></span></a>`).join('');
 
 // ---------- map preview (not draggable; the whole card links to the map page) ----------
 const map = createBoholMap('preview-map', { interactive: false });

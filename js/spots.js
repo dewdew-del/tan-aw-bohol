@@ -25,7 +25,8 @@ export const spots = [
   "lat": 9.6347975,
   "lon": 124.0298253,
   "desc": "Floating lunch cruise along the green Loboc River with live music and a stop at a small waterfall.",
-  "img": "images/loboc-river.jpg"
+  "img": "images/loboc-river.jpg",
+  "credit": "Photo: Øyvind Holmstad, CC BY-SA 4.0, Wikimedia Commons"
  },
  {
   "id": "alona-beach-panglao",
@@ -34,7 +35,8 @@ export const spots = [
   "lat": 9.5485549,
   "lon": 123.7740322,
   "desc": "White-sand beach with restaurants, dive shops and the island's main nightlife. Starting point for diving and island hopping.",
-  "img": "images/alona-beach.jpg"
+  "img": "images/alona-beach.jpg",
+  "credit": "Photo: Marife.altabano, CC BY-SA 4.0, Wikimedia Commons"
  },
  {
   "id": "hinagdanan-cave",
