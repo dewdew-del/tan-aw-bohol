@@ -58,10 +58,14 @@ allBtn.addEventListener('click', () => {
   els.forEach(e => {
     e.classList.add('rv');
     if (e.classList.contains('ph')) e.style.setProperty('--d', ([...e.parentNode.children].indexOf(e) % 3) * 0.12 + 's');
-    if (e.getBoundingClientRect().top > innerHeight) e.classList.add('pre');
+    if (e.hidden || e.getBoundingClientRect().top > innerHeight) e.classList.add('pre');
   });
   if (!('IntersectionObserver' in window)) return els.forEach(e => e.classList.remove('pre'));
-  const io = new IntersectionObserver(es => es.forEach(x => x.target.classList.toggle('pre', !x.isIntersecting)), { threshold: 0.2 });
+  // reveal once and stop watching: toggling both ways made a card at the screen edge flicker,
+  // since sliding it down 32px pushed it back out of view
+  const io = new IntersectionObserver(es => es.forEach(x => {
+    if (x.isIntersecting) { x.target.classList.remove('pre'); io.unobserve(x.target); }
+  }), { threshold: 0.2 });
   els.forEach(e => io.observe(e));
 })();
 
