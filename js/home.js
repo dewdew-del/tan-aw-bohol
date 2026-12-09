@@ -64,12 +64,12 @@ for (const img of $('panels').querySelectorAll('img')) {
 }
 
 const allBtn = $('all-places');
-allBtn.textContent = `Show all places (${TOP.length + rest.length})`;
+allBtn.textContent = `Show all (${TOP.length + rest.length})`;
 allBtn.addEventListener('click', () => {
   const open = allBtn.getAttribute('aria-expanded') !== 'true';
   [...$('panels').children].slice(TOP.length).forEach(a => { a.hidden = !open; });
   allBtn.setAttribute('aria-expanded', String(open));
-  allBtn.textContent = open ? 'Show fewer places' : `Show all places (${TOP.length + rest.length})`;
+  allBtn.textContent = open ? 'Show fewer' : `Show all (${TOP.length + rest.length})`;
   if (!open) $('places').scrollIntoView({ behavior: 'smooth' });
 });
 

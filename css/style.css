@@ -317,7 +317,10 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 .it-ear-r { animation-name: it-twitch-r; }
 @keyframes it-twitch-r { 0%, 82%, 100% { transform: rotate(0); } 86% { transform: rotate(9deg); } 90% { transform: rotate(-4deg); } 94% { transform: rotate(0); } }
 @media (prefers-reduced-motion: reduce) { .it-ear { animation: none; } }
-.all-wrap { text-align: center; margin: 24px 0 0; }
+.all-wrap { text-align: center; margin: 28px 0 104px; }
+.all-btn { padding: 7px 18px; border: 1.5px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg); font: 600 .9rem/1.2 var(--font-body); cursor: pointer; transition: background .2s, border-color .2s; }
+.all-btn:hover, .all-btn:focus-visible { background: rgba(10,30,34,.05); border-color: var(--muted); }
+.foot { margin-top: 88px; }
 .ph[hidden] { display: none; }
 /* photo still downloading: soft shimmer on the card, photo fades in when ready */
 .ph.loading, .pop-head.loading { background: linear-gradient(100deg, #e9efee 30%, #f8fbfa 50%, #e9efee 70%) 0 0 / 250% 100%; animation: ph-shimmer 1.3s linear infinite; }
