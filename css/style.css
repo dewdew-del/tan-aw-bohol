@@ -321,7 +321,7 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 .all-wrap { text-align: center; margin: 24px 0 0; }
 .ph[hidden] { display: none; }
 /* photo still downloading: soft shimmer on the card, photo fades in when ready */
-.ph.loading { background: linear-gradient(100deg, #1b3036 30%, #2c4a51 50%, #1b3036 70%) 0 0 / 250% 100%; animation: ph-shimmer 1.3s linear infinite; }
+.ph.loading, .pop-head.loading { background: linear-gradient(100deg, #1b3036 30%, #2c4a51 50%, #1b3036 70%) 0 0 / 250% 100%; animation: ph-shimmer 1.3s linear infinite; }
 .ph.loading img { opacity: 0; }
 @keyframes ph-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
-@media (prefers-reduced-motion: reduce) { .ph.loading { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ph.loading, .pop-head.loading { animation: none; } }

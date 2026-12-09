@@ -123,7 +123,7 @@ function renderDetail(s) {
   $('detail').hidden = $('backdrop').hidden = false;
   $('detail').innerHTML = `
     <button class="x" id="close-detail" type="button" aria-label="Close">&times;</button>
-    <header class="pop-head${s.img ? '' : ' plain'}" style="${bg}">
+    <header class="pop-head${s.img ? ' loading' : ' plain'}" id="pop-head">
       ${s.img ? '' : `<span class="pop-icon" aria-hidden="true">${ICONS[s.type] || '📍'}</span>`}
       <span class="kicker">${s.type}</span>
       <h3>${s.name}</h3>
@@ -142,6 +142,14 @@ function renderDetail(s) {
       </div>
       ${spotHistory[s.id] ? `<details class="hist"><summary>History and name</summary><p>${spotHistory[s.id]}</p>${readMore(s)}</details>` : ''}
     </div>`;
+  // loading shimmer on the header until the photo has downloaded, then show it
+  if (s.img) {
+    const img = new Image();
+    const show = () => { if (selected !== s) return; const h = $('pop-head'); h.style.cssText = bg; h.classList.remove('loading'); };
+    img.onload = img.onerror = show;
+    img.src = s.img;
+    if (img.complete) show();
+  }
   $('close-detail').onclick = closeDetail;
   $('show-route')?.addEventListener('click', () => showRoute(from, s));
   if (tours[s.id] || views[s.id]) $('walk').onclick = () => openTour(s);
