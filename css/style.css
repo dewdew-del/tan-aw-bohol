@@ -329,7 +329,13 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 .ph.loading img { opacity: 0; }
 @keyframes ph-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
 @media (prefers-reduced-motion: reduce) { .ph.loading, .pop-head.loading { animation: none; } }
-/* map card: the text under the photo also shows as grey bars until the photo is in */
-#detail.loading .body :is(.lede, dt, dd, .btn-solid, .btn-text, summary) { color: transparent !important; background: #dce4e3 !important; border-color: transparent !important; border-radius: 4px; text-decoration: none; box-shadow: none; }
-#detail.loading .body :is(.lede, dt, dd, .btn-solid, .btn-text, summary) * { visibility: hidden; }
-#detail.loading .body summary::marker { color: transparent; }
+/* map card while loading: only a few soft bars (title, description, the two numbers), the rest waits */
+#detail.loading .body :is(.lede, dd) { color: transparent !important; background: #dce4e3; border-radius: 4px; }
+#detail.loading .body :is(.lede, dd) * { visibility: hidden; }
+#detail.loading .body :is(dt, .cta-row, .hist), .pop-head.loading .pop-credit { visibility: hidden; }
+/* gentle pulse on the bars, then a light fade-in when the photo is ready */
+.ph.loading .cap > *, .pop-head.loading > :not(.pop-icon), #detail.loading .body :is(.lede, dd) { animation: sk-pulse 1.6s ease-in-out infinite; }
+@keyframes sk-pulse { 50% { opacity: .55; } }
+#detail.fade-in :is(.pop-head, .body) { animation: sk-fade .45s ease both; }
+@keyframes sk-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ph.loading .cap > *, .pop-head.loading > *, #detail.loading .body *, #detail.fade-in :is(.pop-head, .body) { animation: none; } }
