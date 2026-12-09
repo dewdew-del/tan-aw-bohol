@@ -3,7 +3,6 @@ import { spots } from './spots.js';
 import { tours } from './tours.js';
 import { views } from './views.js';
 import { history as spotHistory } from './history.js';
-import { historyMore } from './history-more.js';
 import { haversineKm, roadKm, formatDuration, navLink, embedUrl } from './lib.js';
 import { loadRain } from './rain.js';
 import { weatherAt } from './weather.js';
@@ -148,7 +147,7 @@ $('backdrop').addEventListener('click', closeDetail);
 
 const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // Longer text from Wikipedia behind a "Read more" button, headed by the article it comes from (sometimes the town, not the spot).
-function readMore(s) {
+function readMore(s, historyMore) {
   const m = historyMore[s.id];
   if (!m) return '';
   return `<button class="more-btn" type="button" aria-expanded="false" onclick="this.setAttribute('aria-expanded', this.nextElementSibling.hidden); this.nextElementSibling.hidden = !this.nextElementSibling.hidden; this.textContent = this.nextElementSibling.hidden ? 'Read more' : 'Show less'">Read more</button>
@@ -184,7 +183,7 @@ function renderDetail(s) {
         <button class="btn-text" type="button" id="show-route">Preview route</button>` : ''}
         ${tours[s.id] || views[s.id] ? `<button class="btn-text" type="button" id="walk">${tours[s.id] || views[s.id].walk ? 'Walk around in 360°' : 'Look around in 360°'}</button>` : ''}
       </div>
-      ${spotHistory[s.id] ? `<details class="hist"><summary>History and name</summary><p>${spotHistory[s.id]}</p>${readMore(s)}</details>` : ''}
+      ${spotHistory[s.id] ? `<details class="hist"><summary>History and name</summary><p>${spotHistory[s.id]}</p></details>` : ''}
     </div>`;
   // loading shimmer on the header until the photo has downloaded, then show it
   $('detail').classList.remove('fade-in');
@@ -196,6 +195,16 @@ function renderDetail(s) {
     img.src = s.img;
     if (img.complete) show();
   }
+  // the longer Wikipedia text (66 KB) is only downloaded the first time someone opens a History section
+  document.querySelector('#detail .hist')?.addEventListener('toggle', async e => {
+    const hist = e.currentTarget;
+    if (!hist.open || hist.dataset.more) return;
+    hist.dataset.more = '1';
+    try {
+      const { historyMore } = await import('./history-more.js');
+      if (selected === s) hist.insertAdjacentHTML('beforeend', readMore(s, historyMore));
+    } catch { delete hist.dataset.more; } // offline: try again next time it is opened
+  });
   $('close-detail').onclick = closeDetail;
   $('show-route')?.addEventListener('click', () => showRoute(from, s));
   if (tours[s.id] || views[s.id]) $('walk').onclick = () => openTour(s);

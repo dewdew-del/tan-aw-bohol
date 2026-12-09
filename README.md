@@ -18,6 +18,7 @@ An interactive tourism and cultural heritage map of Bohol, Philippines.
 - **360° views:** 12 spots open a Google Maps 360° view inside the site (free embed, no key). 4 are walkable with arrows (Bilar forest, Loboc River, Bee Farm, Tagbilaran plaza); 8 are look-around visitor photos, credited inside each view. Your own walk-throughs in `js/tours.js` replace them (see TOURS.md).
 - **Background music:** "Kaanindot Sa Candijay" (0:47–1:30) and "Bagani" by Roel Rostata (from the chorus at 1:19 to the end), faded in and out and played in shuffled order. It starts on the first tap or key press (browsers block sound before that), carries on between pages, and the ♪ button in the top bar turns it off or on (`js/music.js`, files in `music/`).
 - **Fonts:** Inter Tight for headings, Figtree for text (Google Fonts).
+- **Speed:** spot photos are 960 px wide and compressed (about 3.5 MB in all, down from 4.9 MB); the background music downloads only when it starts playing; the longer Wikipedia text (66 KB) downloads only when you open a History section; photos and music are cached by the browser so return visits load faster.
 
 BSCS 3B — Bohol Island State University.
 

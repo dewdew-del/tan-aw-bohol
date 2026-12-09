@@ -18,7 +18,10 @@
   try { saved = JSON.parse(store(sessionStorage, 'music')); } catch {}
   let order = saved?.order ?? [...TRACKS].sort(() => Math.random() - 0.5);
   let i = saved?.i ?? 0;
-  const audio = new Audio(order[i]);
+  // preload 'none': don't download a 3 MB song until it is actually played
+  const audio = new Audio();
+  audio.preload = 'none';
+  audio.src = order[i];
   audio.volume = 0.5;
   // resume where the last page left off, but not past the end (a song may have been shortened since)
   if (saved?.t) audio.addEventListener('loadedmetadata', () => { if (saved.t < audio.duration - 1) audio.currentTime = saved.t; }, { once: true });
