@@ -11,6 +11,7 @@
     try { sessionStorage.setItem('introSeen', '1'); } catch {}
     setTimeout(() => {
       el.classList.add('out');
+      dispatchEvent(new Event('intro-done'));
       setTimeout(() => el.remove(), 500);
     }, Math.max(0, 2600 - (performance.now() - start))); // stay long enough to see the tarsier wave
   };

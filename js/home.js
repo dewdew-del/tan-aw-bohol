@@ -11,6 +11,10 @@ const $ = id => document.getElementById(id);
 // hero video: show the still poster instead for people who turned off motion or save mobile data
 if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) {
   const v = $('hero-video'); v.removeAttribute('autoplay'); v.preload = 'none'; v.pause();
+} else if ($('intro')) {
+  // hold the video on its first frame until the intro screen fades out
+  const v = $('hero-video'); v.pause(); v.currentTime = 0;
+  addEventListener('intro-done', () => v.play().catch(() => {}), { once: true });
 }
 
 // ---------- popular places (each opens that spot on the map page) ----------
