@@ -21,20 +21,33 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connecti
 // the rest (spots with a photo) stay hidden until "Show all places"
 const rest = spots.filter(s => s.img && !TOP.includes(s.id));
 $('panels').innerHTML = [...TOP.map(id => spots.find(s => s.id === id)), ...rest].map((s, i) =>
-  `<a class="ph" ${i >= TOP.length ? 'hidden ' : ''}href="map.html#${s.id}"><img src="${s.img}" alt="${s.name}" loading="lazy"><span class="cap"><span class="kicker">${s.type}${tours[s.id] || views[s.id]?.walk ? ' · 360° walk' : views[s.id] ? ' · 360° view' : ''}</span><b>${s.name}</b><span>${s.desc.split('. ')[0].replace(/\.$/, '')}.</span></span></a>`).join('');
+  `<a class="ph" ${i >= TOP.length ? 'hidden ' : ''}href="map.html#${s.id}"><img src="${s.img}" alt="${s.name}" ${i < TOP.length ? 'fetchpriority="high"' : 'loading="lazy"'}><span class="cap"><span class="kicker">${s.type}${tours[s.id] || views[s.id]?.walk ? ' · 360° walk' : views[s.id] ? ' · 360° view' : ''}</span><b>${s.name}</b><span>${s.desc.split('. ')[0].replace(/\.$/, '')}.</span></span></a>`).join('');
 
 // ---------- map preview (not draggable; the whole card links to the map page) ----------
-const map = createBoholMap('preview-map', { interactive: false });
-const fit = () => map.fitBounds(islandBounds, { padding: [16, 16], animate: false });
-fit();
-addEventListener('resize', fit);
-for (const s of spots) L.marker([s.lat, s.lon], { icon: spotIcon(s, { has360: !!(tours[s.id] || views[s.id]) }), interactive: false, keyboard: false }).addTo(map);
+// built only when the visitor scrolls near it, so the top place photos get the connection first
+let map = null, me = null;
+function buildMap() {
+  map = createBoholMap('preview-map', { interactive: false });
+  const fit = () => map.fitBounds(islandBounds, { padding: [16, 16], animate: false });
+  fit();
+  addEventListener('resize', fit);
+  for (const s of spots) L.marker([s.lat, s.lon], { icon: spotIcon(s, { has360: !!(tours[s.id] || views[s.id]) }), interactive: false, keyboard: false }).addTo(map);
+  if (me) showMe(me);
+}
+if ('IntersectionObserver' in window) {
+  const mio = new IntersectionObserver(es => { if (es[0].isIntersecting) { mio.disconnect(); buildMap(); } }, { rootMargin: '600px 0px' });
+  mio.observe($('preview-map'));
+} else buildMap();
 
 // ---------- location: blue dot on the preview + weather badge ----------
 let meMarker = null;
-watchLocation(p => {
+function showMe(p) {
   if (!meMarker) meMarker = L.marker([p.lat, p.lon], { icon: meIcon(), interactive: false, zIndexOffset: 2000 }).addTo(map);
   else meMarker.setLatLng([p.lat, p.lon]);
+}
+watchLocation(p => {
+  me = p;
+  if (map) showMe(p);
   weatherAt(p);
 }, msg => {
   $('toast').textContent = msg; $('toast').hidden = false;

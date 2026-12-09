@@ -260,6 +260,7 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 .intro-text { display: grid; gap: 2px; animation: intro-in .6s .3s ease-out both; }
 .intro-text b { font: 800 2.1rem/1.05 var(--font-head); letter-spacing: -0.025em; color: var(--accent); }
 .intro-text span { font-weight: 700; font-size: .8rem; letter-spacing: .32em; color: var(--accent-2); }
+.intro-fact { margin: 12px 0 0; max-width: 240px; font-size: .85rem; line-height: 1.4; color: var(--muted); animation: intro-in .5s ease-out both; }
 .intro-bar { display: block; width: 100%; max-width: 180px; height: 4px; margin-top: 14px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .intro-bar i { display: block; width: 40%; height: 100%; border-radius: 4px; background: var(--accent-2); animation: intro-slide 1.2s ease-in-out infinite; }
 /* tarsier stays seated like in the logo and moves like a real one: slow head turns, ear twitches, slow blinks, then waves */
@@ -273,7 +274,7 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 @keyframes intro-in { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
 @keyframes intro-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 @media (max-width: 420px) { .intro-logo { width: 96px; } .intro-text b { font-size: 1.6rem; } .intro-text span { font-size: .68rem; } }
-@media (prefers-reduced-motion: reduce) { .it-head, .it-arm, .it-eyes, .intro-text, .intro-bar i { animation: none; } .intro-bar i { width: 100%; opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .it-head, .it-arm, .it-eyes, .intro-text, .intro-fact, .intro-bar i { animation: none; } .intro-bar i { width: 100%; opacity: .5; } }
 
 /* background music toggle (js/music.js) */
 .music-btn { margin-left: auto; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 1.1rem; cursor: pointer; display: grid; place-items: center; position: relative; }
