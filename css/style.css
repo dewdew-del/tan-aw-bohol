@@ -318,3 +318,5 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 .it-ear-r { animation-name: it-twitch-r; }
 @keyframes it-twitch-r { 0%, 82%, 100% { transform: rotate(0); } 86% { transform: rotate(9deg); } 90% { transform: rotate(-4deg); } 94% { transform: rotate(0); } }
 @media (prefers-reduced-motion: reduce) { .it-ear { animation: none; } }
+.all-wrap { text-align: center; margin: 24px 0 0; }
+.ph[hidden] { display: none; }

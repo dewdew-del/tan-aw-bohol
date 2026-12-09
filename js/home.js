@@ -19,8 +19,10 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connecti
 
 // ---------- top places (each opens that spot on the map page) ----------
 const TOP = ['chocolate-hills', 'hinagdanan-cave', 'bilar-man-made-forest', 'blood-compact-shrine', 'mag-aso-falls', 'alona-beach-panglao', 'loboc-river-cruise'];
-$('panels').innerHTML = TOP.map(id => spots.find(s => s.id === id)).map(s =>
-  `<a class="ph" href="map.html#${s.id}"><img src="${s.img}" alt="${s.name}" loading="lazy"><span class="cap"><span class="kicker">${s.type}${tours[s.id] || views[s.id]?.walk ? ' · 360° walk' : views[s.id] ? ' · 360° view' : ''}</span><b>${s.name}</b><span>${s.desc.split('. ')[0].replace(/\.$/, '')}.</span></span></a>`).join('');
+// the rest (spots with a photo) stay hidden until "Show all places"
+const rest = spots.filter(s => s.img && !TOP.includes(s.id));
+$('panels').innerHTML = [...TOP.map(id => spots.find(s => s.id === id)), ...rest].map((s, i) =>
+  `<a class="ph" ${i >= TOP.length ? 'hidden ' : ''}href="map.html#${s.id}"><img src="${s.img}" alt="${s.name}" loading="lazy"><span class="cap"><span class="kicker">${s.type}${tours[s.id] || views[s.id]?.walk ? ' · 360° walk' : views[s.id] ? ' · 360° view' : ''}</span><b>${s.name}</b><span>${s.desc.split('. ')[0].replace(/\.$/, '')}.</span></span></a>`).join('');
 
 // ---------- map preview (not draggable; the whole card links to the map page) ----------
 const map = createBoholMap('preview-map', { interactive: false });
@@ -38,6 +40,16 @@ watchLocation(p => {
 }, msg => {
   $('toast').textContent = msg; $('toast').hidden = false;
   setTimeout(() => { $('toast').hidden = true; }, 5000);
+});
+
+const allBtn = $('all-places');
+allBtn.textContent = `Show all places (${TOP.length + rest.length})`;
+allBtn.addEventListener('click', () => {
+  const open = allBtn.getAttribute('aria-expanded') !== 'true';
+  [...$('panels').children].slice(TOP.length).forEach(a => { a.hidden = !open; });
+  allBtn.setAttribute('aria-expanded', String(open));
+  allBtn.textContent = open ? 'Show fewer places' : `Show all places (${TOP.length + rest.length})`;
+  if (!open) $('places').scrollIntoView({ behavior: 'smooth' });
 });
 
 // ---------- scroll reveal (same feel as the original site) ----------
