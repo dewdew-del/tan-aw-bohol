@@ -367,10 +367,20 @@ a, button { touch-action: manipulation; } /* no double-tap zoom wait on taps */
   .flogo { width: 48px; height: 48px; }
   .fbrand b { font-size: 1.12rem; }
   .fbrand span { font-size: .65rem; }
-  .nlogo { width: 32px; height: 32px; }
-  .brand { font-size: .95rem; }
   .map-page .drawer h3 { font-size: 1.3rem; }
   .map-page .drawer .lede { font-size: .95rem; }
   .map-page .drawer dd { font-size: 1.15rem; }
+  /* slimmer top bar and controls */
+  .top { padding-top: 7px; padding-bottom: 7px; gap: 12px; }
+  .nlogo { width: 28px; height: 28px; }
+  .brand { font-size: .9rem; gap: 8px; }
+  .back { font-size: .8rem; padding: 5px 11px; }
+  .music-btn { width: 32px; height: 32px; font-size: .95rem; }
+  .search-toggle { font-size: .82rem; padding: 7px 13px; }
+  .map-page .tools, .map-page .search-toggle { top: 60px; }
+  .wx-btn { font-size: .85rem; padding: 4px 10px 4px 6px; }
+  .wx-btn svg { width: 24px; height: 24px; }
+  .sea-label span { font-size: .72rem; }
+  .island-label span { font-size: 1.1rem; }
   .top { padding-left: max(var(--gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px)); }
 }
