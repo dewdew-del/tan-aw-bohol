@@ -46,7 +46,7 @@ watchLocation(p => {
 for (const img of $('panels').querySelectorAll('img')) {
   if (img.complete && img.naturalWidth) continue;
   img.parentNode.classList.add('loading');
-  const done = () => img.parentNode.classList.remove('loading');
+  const done = () => img.parentNode.classList.replace('loading', 'fade-in');
   img.addEventListener('load', done, { once: true });
   img.addEventListener('error', done, { once: true });
 }

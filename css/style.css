@@ -336,6 +336,6 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 /* gentle pulse on the bars, then a light fade-in when the photo is ready */
 .ph.loading .cap > *, .pop-head.loading > :not(.pop-icon), #detail.loading .body :is(.lede, dd) { animation: sk-pulse 1.6s ease-in-out infinite; }
 @keyframes sk-pulse { 50% { opacity: .55; } }
-#detail.fade-in :is(.pop-head, .body) { animation: sk-fade .45s ease both; }
+#detail.fade-in :is(.pop-head, .body), .ph.fade-in .cap { animation: sk-fade .45s ease both; }
 @keyframes sk-fade { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .ph.loading .cap > *, .pop-head.loading > *, #detail.loading .body *, #detail.fade-in :is(.pop-head, .body) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ph.loading .cap > *, .pop-head.loading > *, #detail.loading .body *, #detail.fade-in :is(.pop-head, .body), .ph.fade-in .cap { animation: none; } }
