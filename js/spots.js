@@ -269,4 +269,4 @@ export const spots = [
 ];
 
 // "Top places in Bohol" on the home page, in this order (tests/lib.test.mjs checks each id exists)
-export const TOP = ['chocolate-hills', 'hinagdanan-cave', 'bilar-man-made-forest', 'blood-compact-shrine', 'mag-aso-falls', 'alona-beach-panglao', 'loboc-river-cruise'];
+export const TOP = ['chocolate-hills', 'hinagdanan-cave', 'bilar-man-made-forest', 'blood-compact-shrine', 'mag-aso-falls', 'loboc-river-cruise'];
