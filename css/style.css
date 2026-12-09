@@ -335,7 +335,10 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 .ph.loading .cap > *, .pop-head.loading > :not(.pop-icon), #detail.loading .body :is(.lede, dd) { animation: sk-pulse 1.6s ease-in-out infinite; }
 @keyframes sk-pulse { 50% { opacity: .55; } }
 #detail.fade-in .pop-head { animation: sk-blur-in .7s cubic-bezier(.22,.61,.36,1) both; }
-#detail.fade-in .body, .ph.fade-in .cap { animation: sk-rise .55s .08s cubic-bezier(.22,.61,.36,1) both; }
+/* map card text only fades: sliding it up made the card briefly taller and flashed its scrollbar */
+#detail.fade-in .body { animation: sk-fade .55s .08s cubic-bezier(.22,.61,.36,1) both; }
+.ph.fade-in .cap { animation: sk-rise .55s .08s cubic-bezier(.22,.61,.36,1) both; }
 @keyframes sk-blur-in { from { opacity: 0; filter: blur(12px); } }
 @keyframes sk-rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes sk-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ph.loading .cap > *, .pop-head.loading > *, #detail.loading .body *, #detail.fade-in :is(.pop-head, .body), .ph.fade-in .cap { animation: none; } .ph img { transition: none; } }
