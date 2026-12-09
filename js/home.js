@@ -42,6 +42,15 @@ watchLocation(p => {
   setTimeout(() => { $('toast').hidden = true; }, 5000);
 });
 
+// loading shimmer on each card until its photo arrives, then the photo fades in
+for (const img of $('panels').querySelectorAll('img')) {
+  if (img.complete && img.naturalWidth) continue;
+  img.parentNode.classList.add('loading');
+  const done = () => img.parentNode.classList.remove('loading');
+  img.addEventListener('load', done, { once: true });
+  img.addEventListener('error', done, { once: true });
+}
+
 const allBtn = $('all-places');
 allBtn.textContent = `Show all places (${TOP.length + rest.length})`;
 allBtn.addEventListener('click', () => {
