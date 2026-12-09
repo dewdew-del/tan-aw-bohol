@@ -329,3 +329,7 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 .ph.loading img { opacity: 0; }
 @keyframes ph-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
 @media (prefers-reduced-motion: reduce) { .ph.loading, .pop-head.loading { animation: none; } }
+/* map card: the text under the photo also shows as grey bars until the photo is in */
+#detail.loading .body :is(.lede, dt, dd, .btn-solid, .btn-text, summary) { color: transparent !important; background: #dce4e3 !important; border-color: transparent !important; border-radius: 4px; text-decoration: none; box-shadow: none; }
+#detail.loading .body :is(.lede, dt, dd, .btn-solid, .btn-text, summary) * { visibility: hidden; }
+#detail.loading .body summary::marker { color: transparent; }

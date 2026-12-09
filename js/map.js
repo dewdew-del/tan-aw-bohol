@@ -143,9 +143,10 @@ function renderDetail(s) {
       ${spotHistory[s.id] ? `<details class="hist"><summary>History and name</summary><p>${spotHistory[s.id]}</p>${readMore(s)}</details>` : ''}
     </div>`;
   // loading shimmer on the header until the photo has downloaded, then show it
+  $('detail').classList.toggle('loading', !!s.img); // reset if the last card was still loading
   if (s.img) {
     const img = new Image();
-    const show = () => { if (selected !== s) return; const h = $('pop-head'); h.style.cssText = bg; h.classList.remove('loading'); };
+    const show = () => { if (selected !== s) return; const h = $('pop-head'); h.style.cssText = bg; h.classList.remove('loading'); $('detail').classList.remove('loading'); };
     img.onload = img.onerror = show;
     img.src = s.img;
     if (img.complete) show();
