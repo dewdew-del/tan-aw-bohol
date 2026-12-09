@@ -1,5 +1,5 @@
 // Home page: top places, a still preview of the map, and the rain-near-you warning.
-import { spots } from './spots.js';
+import { spots, TOP } from './spots.js';
 import { tours } from './tours.js';
 import { views } from './views.js';
 import { weatherAt } from './weather.js';
@@ -18,7 +18,6 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connecti
 }
 
 // ---------- top places (each opens that spot on the map page) ----------
-const TOP = ['chocolate-hills', 'hinagdanan-cave', 'bilar-man-made-forest', 'blood-compact-shrine', 'mag-aso-falls', 'alona-beach-panglao', 'loboc-river-cruise'];
 // the rest (spots with a photo) stay hidden until "Show all places"
 const rest = spots.filter(s => s.img && !TOP.includes(s.id));
 $('panels').innerHTML = [...TOP.map(id => spots.find(s => s.id === id)), ...rest].map((s, i) =>

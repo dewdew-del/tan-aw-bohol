@@ -267,3 +267,6 @@ export const spots = [
   "credit": "Photo: Qaalvin, CC BY-SA 3.0, Wikimedia Commons"
  }
 ];
+
+// "Top places in Bohol" on the home page, in this order (tests/lib.test.mjs checks each id exists)
+export const TOP = ['chocolate-hills', 'hinagdanan-cave', 'bilar-man-made-forest', 'blood-compact-shrine', 'mag-aso-falls', 'alona-beach-panglao', 'loboc-river-cruise'];

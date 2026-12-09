@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { haversineKm, roadKm, nearest, rainSummary, shouldWarn, validateTours } from '../js/lib.js';
-import { spots } from '../js/spots.js';
+import { haversineKm, roadKm, rainSummary, shouldWarn, validateTours } from '../js/lib.js';
+import { spots, TOP } from '../js/spots.js';
 import { tours } from '../js/tours.js';
 
 const tagb = { lat: 9.6539, lon: 123.866 };
@@ -13,10 +13,8 @@ test('haversine Tagbilaran to Chocolate Hills is about 32-36 km', () => {
 
 test('roadKm is straight-line x 1.3', () => assert.equal(roadKm(10), 13));
 
-test('nearest is sorted ascending and has length n', () => {
-  const r = nearest(tagb, spots, 5);
-  assert.equal(r.length, 5);
-  for (let i = 1; i < r.length; i++) assert.ok(r[i - 1].km <= r[i].km);
+test('every Top place id exists and has a photo', () => {
+  for (const id of TOP) assert.ok(spots.find(s => s.id === id)?.img, `missing or no photo: ${id}`);
 });
 
 test('there are 28 spots with coordinates', () => {

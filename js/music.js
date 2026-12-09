@@ -20,7 +20,8 @@
   let i = saved?.i ?? 0;
   const audio = new Audio(order[i]);
   audio.volume = 0.5;
-  if (saved?.t) audio.currentTime = saved.t;
+  // resume where the last page left off, but not past the end (a song may have been shortened since)
+  if (saved?.t) audio.addEventListener('loadedmetadata', () => { if (saved.t < audio.duration - 1) audio.currentTime = saved.t; }, { once: true });
 
   let on = store(localStorage, 'musicOff') !== '1';
   const render = () => {

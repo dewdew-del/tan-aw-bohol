@@ -175,7 +175,9 @@ function clearRoute() { routeLayer?.remove(); routeLayer = routeTo = null; $('ro
 async function showRoute(from, to, follow = false) {
   if (!follow) $('show-route').textContent = 'Finding route…';
   try {
-    const r = await fetch(`/api/route?from=${from.lat},${from.lon}&to=${to.lat},${to.lon}`, { signal: AbortSignal.timeout(20000) });
+    // round to ~100 m so the same trip reuses Vercel's cached answer instead of spending GraphHopper quota
+    const pt = p => `${p.lat.toFixed(3)},${p.lon.toFixed(3)}`;
+    const r = await fetch(`/api/route?from=${pt(from)}&to=${pt(to)}`, { signal: AbortSignal.timeout(20000) });
     const route = await r.json();
     if (!r.ok) throw new Error(route.error);
     if (follow ? routeTo !== to : selected !== to) return; // user moved on

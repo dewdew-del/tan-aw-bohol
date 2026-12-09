@@ -10,12 +10,6 @@ export function haversineKm(a, b) {
 // shortcut: road distance is estimated as straight line x 1.3; use a routing API for real road km.
 export const roadKm = km => Math.round(km * 1.3 * 10) / 10;
 
-export function nearest(from, spots, n = 5) {
-  return spots.map(spot => ({ spot, km: haversineKm(from, spot) }))
-    .sort((a, b) => a.km - b.km)
-    .slice(0, n);
-}
-
 // hourly: Open-Meteo `hourly` object; nowIso: local time "YYYY-MM-DDTHH:MM" (Asia/Manila).
 export function rainSummary(hourly, nowIso) {
   if (!hourly?.time?.length) return null;
