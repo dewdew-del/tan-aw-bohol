@@ -85,19 +85,25 @@ addEventListener('mousemove', e => { if (e.clientY < 70) showHeader(); });
 document.querySelector('.top').addEventListener('focusin', showHeader);
 
 // ---------- spot popup (centred over the map; click outside to close) ----------
+let viewBefore = null;
 function select(s, fly = false) {
   showHeader();
   selected = s;
   history.replaceState(null, '', '#' + s.id);
   renderDetail(s);
+  // remember the view from before the first card opened, so closing can go back to it
+  if (!viewBefore) viewBefore = { center: map.getCenter(), zoom: map.getZoom() };
   if (fly) map.flyTo([s.lat, s.lon], 11.5, { duration: 0.8 });
+  else map.flyTo([s.lat, s.lon], Math.min(map.getZoom() + 1.5, 13), { duration: 0.6 }); // zoom in a little on the pin
   renderList();
 }
 
-function closeDetail() {
+function closeDetail(restore = true) {
   if ($('detail').hidden) return;
   $('detail').hidden = $('backdrop').hidden = true;
   selected = null;
+  if (restore && viewBefore) map.flyTo(viewBefore.center, viewBefore.zoom, { duration: 0.6 });
+  viewBefore = null;
   history.replaceState(null, '', location.pathname);
   renderList();
 }
@@ -173,7 +179,7 @@ async function showRoute(from, to, follow = false) {
     const route = await r.json();
     if (!r.ok) throw new Error(route.error);
     if (follow ? routeTo !== to : selected !== to) return; // user moved on
-    if (!follow) closeDetail();
+    if (!follow) closeDetail(false); // the route sets its own view
     clearRoute();
     routeTo = to; routeFrom = from;
     routeLayer = L.layerGroup([
