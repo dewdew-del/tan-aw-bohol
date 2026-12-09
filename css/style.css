@@ -132,9 +132,6 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 .town span::before { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #3b4a3a; margin-right: 4px; vertical-align: middle; }
 .sea-label span { font: italic 500 .9rem var(--font-head); letter-spacing: .25em; color: #3d8a98; opacity: .8; }
 .island-label span { font: 700 1.6rem var(--font-head); letter-spacing: .6em; color: rgba(70, 100, 50, .35); }
-.compass { position: relative; width: 44px; height: 44px; }
-.compass b { position: absolute; top: -14px; left: 0; right: 0; text-align: center; font: 700 .7rem var(--font-head); color: var(--accent); }
-.leaflet-top .compass { margin-top: 26px; }
 .pin { position: relative; width: 34px; height: 34px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); background: #fff; border: 3px solid var(--accent-2); box-shadow: 0 3px 8px rgba(10,30,34,.35); display: grid; place-items: center; transition: transform .15s ease, border-color .15s; }
 .pin span { transform: rotate(45deg); font-size: 15px; line-height: 1; }
 .pin i { position: absolute; top: -9px; right: -12px; transform: rotate(45deg); font: 700 .55rem var(--font-body); font-style: normal; background: var(--accent); color: #fff; border-radius: 6px; padding: 1px 4px; }
@@ -286,10 +283,15 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 @keyframes music-bounce { 50% { transform: translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) { .music-btn.playing span { animation: none; } }
 
-/* weather badge, bottom-right (js/weather.js); on the map it sits above the compass and zoom buttons */
-.map-page .wx { bottom: 170px; right: 10px; }
+/* weather badge (js/weather.js): starts bottom-right, can be dragged like a chat head; on the map it starts above the zoom buttons */
+.map-page .wx { bottom: 110px; right: 10px; }
 .wx { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 1100; }
 .wx-btn { display: flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--fg); font: 600 .95rem var(--font-body); cursor: pointer; box-shadow: 0 4px 14px rgba(20,38,43,.12); }
+.wx-btn { touch-action: none; } /* a drag moves the badge instead of scrolling the page */
+.wx.dragging .wx-btn { cursor: grabbing; transform: scale(1.08); box-shadow: 0 10px 28px rgba(20,38,43,.3); }
+.wx.snap { transition: left .25s cubic-bezier(.22,.61,.36,1), top .25s cubic-bezier(.22,.61,.36,1); }
+.wx.left .wx-card { right: auto; left: 0; }
+.wx.high .wx-card { bottom: auto; top: calc(100% + 8px); }
 .wx.warn .wx-btn { border-color: #e9b98a; }
 .wx-card { position: absolute; right: 0; bottom: calc(100% + 8px); width: 230px; padding: 14px 16px; border-radius: 14px; background: #fff; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(20,38,43,.16);
   opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .18s, transform .18s; }

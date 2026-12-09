@@ -74,13 +74,6 @@ export function createBoholMap(el, { interactive = true } = {}) {
   SEAS.forEach(([n, lat, lon]) => deco([lat, lon], `<span>${n}</span>`, [0, 0], 'sea-label'));
   deco([9.93, 124.2], '<span>BOHOL</span>', [0, 0], 'island-label');
 
-  // compass
-  const compass = L.control({ position: interactive ? 'bottomright' : 'topright' });
-  compass.onAdd = () => Object.assign(L.DomUtil.create('div', 'compass'), {
-    innerHTML: '<svg viewBox="0 0 40 40" width="44" height="44" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff" stroke="#6b3f23" stroke-width="1.5"/><path d="M20 5L24 20H16Z" fill="#c0392b"/><path d="M20 35L16 20H24Z" fill="#14262b"/></svg><b>N</b>',
-  });
-  compass.addTo(map);
-
   return map;
 }
 

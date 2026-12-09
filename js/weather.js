@@ -1,4 +1,4 @@
-// Small weather badge in the bottom-right corner: the icon follows the current sky, and hovering (or tapping)
+// Small weather badge, bottom-right until the visitor drags it elsewhere: the icon follows the current sky, and hovering (or tapping)
 // shows the temperature and chance of rain. Starts with Tagbilaran, switches to "near you" once GPS is known.
 import { loadRain } from './rain.js';
 import { shouldWarn } from './lib.js';
@@ -27,7 +27,49 @@ el.innerHTML = `<button class="wx-btn" type="button" aria-expanded="false"><svg 
   <div class="wx-card" role="status"></div>`;
 document.body.append(el);
 const btn = el.querySelector('.wx-btn');
+// ---------- drag it anywhere like a chat head; on release it snaps to the nearest side and stays there ----------
+const EDGE = 12;
+let drag = null, moved = false;
+function place(x, y) {
+  const r = el.getBoundingClientRect();
+  x = Math.min(Math.max(x, EDGE), innerWidth - r.width - EDGE);
+  y = Math.min(Math.max(y, 70), innerHeight - r.height - EDGE); // 70: below the top bar
+  Object.assign(el.style, { left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto' });
+  el.classList.toggle('left', x + r.width / 2 < innerWidth / 2);
+  el.classList.toggle('high', y < innerHeight / 2);
+}
+function snap() {
+  const r = el.getBoundingClientRect();
+  const left = r.left + r.width / 2 < innerWidth / 2;
+  el.classList.add('snap');
+  place(left ? EDGE : innerWidth, r.top);
+  setTimeout(() => el.classList.remove('snap'), 260);
+  try { localStorage.setItem('wxPos', JSON.stringify({ left, y: r.top / innerHeight })); } catch {}
+}
+btn.addEventListener('pointerdown', e => {
+  const r = el.getBoundingClientRect();
+  drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY };
+  moved = false;
+  btn.setPointerCapture(e.pointerId);
+});
+btn.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return; // a small wobble is still a tap
+  if (!moved) { moved = true; el.classList.add('dragging'); el.classList.remove('open'); }
+  place(e.clientX - drag.dx, e.clientY - drag.dy);
+});
+const endDrag = () => { if (!drag) return; drag = null; if (moved) { el.classList.remove('dragging'); snap(); } };
+btn.addEventListener('pointerup', endDrag);
+btn.addEventListener('pointercancel', endDrag);
+function restore() {
+  let pos = null;
+  try { pos = JSON.parse(localStorage.getItem('wxPos')); } catch {}
+  if (pos) place(pos.left ? EDGE : innerWidth, pos.y * innerHeight);
+}
+addEventListener('resize', () => { if (el.style.top) { const r = el.getBoundingClientRect(); place(el.classList.contains('left') ? EDGE : innerWidth, r.top); } });
+
 btn.addEventListener('click', () => {
+  if (moved) { moved = false; return; } // the drag just ended: don't open the card
   const open = !el.classList.contains('open');
   el.classList.toggle('open', open);
   btn.setAttribute('aria-expanded', String(open));
@@ -47,7 +89,7 @@ function render(sum, where) {
     <b>${label}${temp ? ` · ${temp}C` : ''}</b><small>${where}</small>
     <dl><div><dt>Rain now</dt><dd>${sum.now}%</dd></div><div><dt>Next 3 hours</dt><dd>${sum.next3Max}%</dd></div><div><dt>Rest of today</dt><dd>${sum.todayMax}%</dd></div></dl>
     ${shouldWarn(sum) ? '<p>Rain is likely soon. Bring an umbrella.</p>' : ''}`;
-  el.hidden = false;
+  if (el.hidden) { el.hidden = false; restore(); }
 }
 
 loadRain({ lat: 9.6496, lon: 123.8535 }).then(sum => { if (!usingGps) render(sum, 'Tagbilaran City'); });
