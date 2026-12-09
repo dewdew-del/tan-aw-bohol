@@ -3,13 +3,16 @@ import { spots } from './spots.js';
 import { tours } from './tours.js';
 import { views } from './views.js';
 import { history as spotHistory } from './history.js';
-import { haversineKm, roadKm, formatDuration, navLink, embedUrl } from './lib.js';
+import { haversineKm, roadKm, navLink } from './lib.js';
+import { $, toast, esc } from './ui.js';
+import { createRoutes } from './route.js';
+import { openTour, closeTour } from './tour.js';
+import { dragToClose } from './sheet.js';
 import { loadRain } from './rain.js';
 import { weatherAt } from './weather.js';
 import { createBoholMap, islandBounds, spotIcon, meIcon, watchLocation, ICONS } from './basemap.js';
 
 const L = window.L;
-const $ = id => document.getElementById(id);
 const TAGBILARAN = { lat: 9.6539, lon: 123.866, name: 'Tagbilaran City' };
 
 let me = null;              // {lat, lon} from GPS
@@ -18,7 +21,6 @@ const markers = new Map();  // id -> marker
 
 // ---------- map ----------
 const map = createBoholMap('map');
-map.createPane('route').style.zIndex = 420; // route line above street tiles
 // fit the whole island, leaving room for the floating list panel on wide screens
 const showIsland = (animate = true) => map.fitBounds(islandBounds, {
   paddingTopLeft: [20, 80], // room for the floating header
@@ -104,35 +106,7 @@ function pinView(s, z) {
   return map.unproject(map.project([s.lat, s.lon], z).add([0, map.getSize().y * 0.365]), z);
 }
 
-// phones: drag the card down by its handle to close it, like a bottom sheet
-let sheetDrag = null;
-$('detail').addEventListener('pointerdown', e => {
-  const d = $('detail');
-  if (!sheet.matches || !e.target.closest('.grab')) return;
-  sheetDrag = { y0: e.clientY, dy: 0 };
-  d.setPointerCapture(e.pointerId);
-  d.style.transition = 'none';
-});
-$('detail').addEventListener('pointermove', e => {
-  if (!sheetDrag) return;
-  sheetDrag.dy = Math.max(0, e.clientY - sheetDrag.y0); // only downwards
-  $('detail').style.transform = `translateY(${sheetDrag.dy}px)`;
-});
-const endSheetDrag = () => {
-  if (!sheetDrag) return;
-  const d = $('detail'), far = sheetDrag.dy > Math.min(140, d.offsetHeight * 0.25);
-  sheetDrag = null;
-  d.style.transition = 'transform .25s cubic-bezier(.22,.61,.36,1)';
-  if (far) {
-    d.style.transform = 'translateY(100%)';
-    setTimeout(() => { closeDetail(); d.style.transform = d.style.transition = ''; }, 250);
-  } else {
-    d.style.transform = '';
-    setTimeout(() => { d.style.transition = ''; }, 250);
-  }
-};
-$('detail').addEventListener('pointerup', endSheetDrag);
-$('detail').addEventListener('pointercancel', endSheetDrag);
+dragToClose($('detail'), () => sheet.matches, () => closeDetail());
 
 function closeDetail(restore = true) {
   if ($('detail').hidden) return;
@@ -145,7 +119,6 @@ function closeDetail(restore = true) {
 }
 $('backdrop').addEventListener('click', closeDetail);
 
-const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // Longer text from Wikipedia behind a "Read more" button, headed by the article it comes from (sometimes the town, not the spot).
 function readMore(s, historyMore) {
   const m = historyMore[s.id];
@@ -206,7 +179,7 @@ function renderDetail(s) {
     } catch { delete hist.dataset.more; } // offline: try again next time it is opened
   });
   $('close-detail').onclick = closeDetail;
-  $('show-route')?.addEventListener('click', () => showRoute(from, s));
+  $('show-route')?.addEventListener('click', () => routes.showRoute(from, s));
   if (tours[s.id] || views[s.id]) $('walk').onclick = () => openTour(s);
   loadRain(s).then(sum => {
     if (selected !== s) return;
@@ -214,40 +187,7 @@ function renderDetail(s) {
   });
 }
 
-// ---------- route preview (GraphHopper via /api/route) ----------
-let routeLayer = null, routeTo = null, routeFrom = null, rerouting = false;
-function clearRoute() { routeLayer?.remove(); routeLayer = routeTo = null; $('route-bar').hidden = true; }
-
-// follow = redraw an open route from a new position (no detail card, no zoom change, errors stay quiet)
-async function showRoute(from, to, follow = false) {
-  if (!follow) $('show-route').textContent = 'Finding route…';
-  try {
-    // round to ~100 m so the same trip reuses Vercel's cached answer instead of spending GraphHopper quota
-    const pt = p => `${p.lat.toFixed(3)},${p.lon.toFixed(3)}`;
-    const r = await fetch(`/api/route?from=${pt(from)}&to=${pt(to)}`, { signal: AbortSignal.timeout(20000) });
-    const route = await r.json();
-    if (!r.ok) throw new Error(route.error);
-    if (follow ? routeTo !== to : selected !== to) return; // user moved on
-    if (!follow) closeDetail(false); // the route sets its own view
-    clearRoute();
-    routeTo = to; routeFrom = from;
-    routeLayer = L.layerGroup([
-      L.polyline(route.coords, { pane: 'route', color: '#fff', weight: 9, opacity: 0.9, interactive: false }),
-      L.polyline(route.coords, { pane: 'route', color: '#0e7c86', weight: 5, interactive: false }),
-    ]).addTo(map);
-    if (!follow) map.fitBounds(L.latLngBounds(route.coords), { paddingTopLeft: [40, 40], paddingBottomRight: [40, 120] });
-    $('route-bar').hidden = false;
-    $('route-bar').innerHTML = `
-      <div><b>${route.km} km · ${formatDuration(route.min)}</b><small>to ${to.name} · estimate, no live traffic</small></div>
-      <a class="btn-solid" target="_blank" rel="noopener" href="${navLink(me ? null : from, to)}">Navigate</a>
-      <button class="x-small" type="button" id="clear-route" aria-label="Clear route">&times;</button>`;
-    $('clear-route').onclick = clearRoute;
-  } catch {
-    if (follow || selected !== to) return;
-    $('show-route').textContent = 'Preview route';
-    toast('Route preview is not available right now. Navigate still works.');
-  }
-}
+const routes = createRoutes({ map, selected: () => selected, me: () => me, closeDetail });
 
 // ---------- search panel (hidden until asked for) ----------
 $('search-toggle').addEventListener('click', () => {
@@ -267,72 +207,11 @@ watchLocation(p => {
     if (!selected) map.flyTo([me.lat, me.lon], 11);
     renderList(); if (selected) renderDetail(selected);
   }
-  // shortcut: re-asks the router every 150 m moved (fine for a few users); snap to the line locally if traffic grows
-  if (routeTo && !rerouting && haversineKm(me, routeFrom) > 0.15) {
-    rerouting = true;
-    showRoute(me, routeTo, true).finally(() => { rerouting = false; });
-  }
+  routes.follow(me);
   weatherAt(me);
 }, toast);
 
-// ---------- 360° walk-through ----------
-let viewer = null, readoutTimer = null, lastFocus = null;
-// Pannellum is only needed for your own walk-throughs (tours.js), so fetch it on first use instead of on every page load.
-let pannellumLoad = null;
-function loadPannellum() {
-  if (window.pannellum) return Promise.resolve();
-  return pannellumLoad ??= new Promise((ok, fail) => {
-    const base = 'https://cdnjs.cloudflare.com/ajax/libs/pannellum/2.5.6/pannellum';
-    document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: base + '.css' }));
-    document.head.append(Object.assign(document.createElement('script'), { src: base + '.js', onload: ok,
-      onerror: () => { pannellumLoad = null; fail(); } })); // allow a retry on the next click
-  });
-}
-async function openTour(s) {
-  const t = tours[s.id];
-  lastFocus = document.activeElement;
-  $('pano').hidden = false;
-  $('pano-title').textContent = s.name;
-  if (!t) { // Google Maps 360° view (Street View or a visitor's photo); the photographer is credited inside it
-    const v = views[s.id];
-    $('pano-title').textContent = `${s.name} · ${v.walk ? 'click the arrows to walk' : 'drag to look around'}`;
-    $('pano-view').innerHTML = `<iframe src="${embedUrl(v)}" title="360° view of ${s.name}" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
-    $('pano-readout').hidden = true;
-    return $('pano-close').focus();
-  }
-  $('pano-readout').hidden = false;
-  await loadPannellum().catch(() => {});
-  if ($('pano').hidden) return; // closed while the viewer was loading
-  if (!window.pannellum) { closeTour(); return toast('The 360° viewer could not load. Check your internet and try again.'); }
-  viewer = window.pannellum.viewer('pano-view', {
-    default: { firstScene: t.firstScene, sceneFadeDuration: 600, autoLoad: true, compass: false },
-    scenes: Object.fromEntries(Object.entries(t.scenes).map(([id, sc]) => [id, { ...sc, type: 'equirectangular' }])),
-  });
-  viewer.on('scenechange', id => { $('pano-title').textContent = t.scenes[id].title; });
-  $('pano-title').textContent = t.scenes[t.firstScene].title;
-  // yaw/pitch readout helps place arrows (see TOURS.md)
-  readoutTimer = setInterval(() => {
-    $('pano-readout').textContent = `yaw ${Math.round(viewer.getYaw())} · pitch ${Math.round(viewer.getPitch())}`;
-  }, 200);
-  $('pano-close').focus();
-}
-function closeTour() {
-  if ($('pano').hidden) return;
-  clearInterval(readoutTimer);
-  viewer?.destroy(); viewer = null;
-  $('pano-view').innerHTML = '';
-  $('pano').hidden = true;
-  lastFocus?.focus();
-}
-$('pano-close').addEventListener('click', closeTour);
-document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('pano').hidden) closeTour(); else closeDetail(); });
-
-// ---------- misc ----------
-let toastTimer;
-function toast(msg) {
-  $('toast').textContent = msg; $('toast').hidden = false;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 5000);
-}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !closeTour()) closeDetail(); });
 
 renderList();
 // map.html#chocolate-hills opens that spot (used by the home page's photo panels)

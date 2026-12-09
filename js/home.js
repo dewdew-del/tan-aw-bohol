@@ -3,10 +3,10 @@ import { spots, TOP } from './spots.js';
 import { tours } from './tours.js';
 import { views } from './views.js';
 import { weatherAt } from './weather.js';
+import { $, toast } from './ui.js';
 import { createBoholMap, islandBounds, spotIcon, meIcon, watchLocation } from './basemap.js';
 
 const L = window.L;
-const $ = id => document.getElementById(id);
 
 // hero video: show the still poster instead for people who turned off motion or save mobile data
 if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) {
@@ -49,10 +49,7 @@ watchLocation(p => {
   me = p;
   if (map) showMe(p);
   weatherAt(p);
-}, msg => {
-  $('toast').textContent = msg; $('toast').hidden = false;
-  setTimeout(() => { $('toast').hidden = true; }, 5000);
-});
+}, toast);
 
 // loading shimmer on each card until its photo arrives, then the photo fades in
 for (const img of $('panels').querySelectorAll('img')) {

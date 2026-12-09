@@ -22,6 +22,25 @@ An interactive tourism and cultural heritage map of Bohol, Philippines.
 
 BSCS 3B — Bohol Island State University.
 
+## Code structure
+
+No build step: plain HTML, CSS and ES modules, plus one Vercel function.
+
+| File | Job |
+|---|---|
+| `index.html`, `js/home.js` | Home page: hero video, Top places, map preview |
+| `map.html`, `js/map.js` | Map page: pins, place card, search list, your location |
+| `js/route.js` | Preview route (asks `/api/route`, draws the road, redraws as you move) |
+| `js/tour.js` | 360° viewer (Google Maps views and our own walk-throughs) |
+| `js/sheet.js` | Phones: drag the place card down by its handle to close it |
+| `js/basemap.js` | The illustrated Bohol map shared by both pages |
+| `js/weather.js`, `js/rain.js` | Draggable weather badge and the Open-Meteo forecast |
+| `js/music.js`, `js/intro.js` | Background music and the intro screen |
+| `js/ui.js` | Small shared helpers (`$`, `toast`, `esc`) |
+| `js/lib.js` | Pure logic with tests: distances, rain summary, route parsing, links |
+| `js/spots.js`, `history.js`, `history-more.js`, `views.js`, `tours.js` | Data |
+| `api/route.js` | Vercel function: GraphHopper road routes, key kept on the server |
+
 ## Run it locally
 No build step. From this folder:
 
