@@ -22,14 +22,12 @@ insert into public.spots (id) values
   ('loay-church-and-clarin-ancestral-house'),
   ('sandugo-bridge-and-loboc-church'),
   ('butterfly-conservation-center'),
-  ('python-sanctuary-corella'),
   ('hanging-bridge-sagbayan-peak'),
   ('cabilao-island'),
   ('lamanoc-island'),
   ('anda-cave-pools'),
   ('cadapdapan-rice-terraces'),
   ('bohol-bee-farm'),
-  ('hagdan-hagdan-cave'),
   ('tagbilaran-city-hall-and-plaza'),
   ('virgin-island');
 

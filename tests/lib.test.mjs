@@ -37,8 +37,8 @@ test('review photos shrink to the long side, never grow, and use free slots', ()
   assert.deepEqual(freeSlots([], 3), [1, 2, 3]);
 });
 
-test('there are 28 spots with coordinates', () => {
-  assert.equal(spots.length, 28);
+test('there are 26 spots with coordinates', () => {
+  assert.equal(spots.length, 26);
   assert.ok(spots.every(s => s.id && typeof s.lat === 'number' && typeof s.lon === 'number'));
 });
 

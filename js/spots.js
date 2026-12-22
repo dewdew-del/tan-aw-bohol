@@ -1,4 +1,4 @@
-// 28 Bohol spots (from the original Tan-aw Bohol sample).
+// 26 Bohol spots (from the original Tan-aw Bohol sample).
 export const spots = [
  {
   "id": "chocolate-hills",
@@ -179,17 +179,6 @@ export const spots = [
   "credit": "Photo: Obsidian Soul, CC BY-SA 3.0, Wikimedia Commons"
  },
  {
-  "id": "python-sanctuary-corella",
-  "name": "Python Sanctuary, Corella",
-  "type": "Wildlife",
-  "lat": 9.68,
-  "lon": 123.94,
-  "desc": "Small sanctuary near the tarsier area with pythons, snakes and other reptiles.",
-  "img": "images/spots/python-sanctuary-corella.jpg",
-  "near": "Photo: a python in Baclayon, not this place",
-  "credit": "Photo: shankar s., CC BY 2.0, Flickr (cropped)"
- },
- {
   "id": "hanging-bridge-sagbayan-peak",
   "name": "Hanging Bridge, Sagbayan Peak",
   "type": "Nature",
@@ -249,17 +238,6 @@ export const spots = [
   "desc": "Organic farm and restaurant in Dauis with ube ice cream and a sea view.",
   "img": "images/spots/bohol-bee-farm.jpg",
   "credit": "Photo: Øyvind Holmstad, CC BY-SA 4.0, Wikimedia Commons"
- },
- {
-  "id": "hagdan-hagdan-cave",
-  "name": "Hagdan-hagdan Cave",
-  "type": "Cave",
-  "lat": 9.6,
-  "lon": 123.81,
-  "desc": "Cave with a series of stone steps leading to a small chamber; visited with a local guide.",
-  "img": "images/spots/hinagdanan-cave.jpg",
-  "near": "Photo: Hinagdanan Cave nearby, not this cave",
-  "credit": "Photo: Pinay06 at English Wikipedia, CC BY 2.5, Wikimedia Commons"
  },
  {
   "id": "tagbilaran-city-hall-and-plaza",
