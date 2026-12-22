@@ -1,62 +1,70 @@
-// Background music: the two songs play in shuffled order, starting on the visitor's first tap or key press
-// (browsers block sound before that). The ♪ button in the top bar turns it off/on, and the choice is remembered.
-// Fades are baked into the MP3s (iPhones ignore volume set from a page).
+// Home page music: the two songs play in shuffled order while the hero video is being watched, starting on the
+// visitor's first tap or key press (browsers block sound before that). It fades out when the video is scrolled
+// off the screen and back in when it returns. There is no on/off button, so it must never play anywhere else.
 (() => {
+  const hero = document.querySelector('.hero');
+  if (!hero || !('IntersectionObserver' in window)) return;
   const TRACKS = ['music/candijay.mp3', 'music/bagani.mp3'];
-  const store = (s, k, v) => { try { return v === undefined ? s.getItem(k) : s.setItem(k, v); } catch { return null; } };
-  const nav = document.querySelector('nav.top');
-  if (!nav) return;
+  const VOLUME = 0.5;
 
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'music-btn';
-  btn.innerHTML = '<span aria-hidden="true">♪</span>';
-  nav.append(btn);
-
-  // Pick up where the previous page left off (Home → Map), else a fresh shuffle.
+  // Pick up where the last visit to the home page left off, else a fresh shuffle.
   let saved = null;
-  try { saved = JSON.parse(store(sessionStorage, 'music')); } catch {}
+  try { saved = JSON.parse(sessionStorage.getItem('music')); } catch {}
   let order = saved?.order ?? [...TRACKS].sort(() => Math.random() - 0.5);
   let i = saved?.i ?? 0;
   // preload 'none': don't download a 3 MB song until it is actually played
   const audio = new Audio();
   audio.preload = 'none';
   audio.src = order[i];
-  audio.volume = 0.5;
-  // resume where the last page left off, but not past the end (a song may have been shortened since)
+  // not past the end (a song may have been shortened since)
   if (saved?.t) audio.addEventListener('loadedmetadata', () => { if (saved.t < audio.duration - 1) audio.currentTime = saved.t; }, { once: true });
 
-  let on = store(localStorage, 'musicOff') !== '1';
-  const render = () => {
-    const playing = on && !audio.paused;
-    btn.classList.toggle('playing', playing);
-    btn.setAttribute('aria-pressed', String(playing));
-    btn.setAttribute('aria-label', playing ? 'Turn music off' : 'Turn music on');
-    btn.title = playing ? 'Music on' : 'Music off';
+  let inView = false, fading;
+  const watching = () => inView && !document.hidden;
+
+  // glide the volume to `to` in about a second, then run `done`. Counts steps instead of reading the
+  // volume back, because iPhones ignore volume changes (there the music just stops after the second)
+  const fade = (to, done) => {
+    clearInterval(fading);
+    const from = audio.volume;
+    let n = 0;
+    fading = setInterval(() => {
+      audio.volume = from + (to - from) * (++n / 20);
+      if (n === 20) { clearInterval(fading); done?.(); }
+    }, 50);
   };
-  const play = () => audio.play().then(render, render);
+  const start = () => {
+    if (!watching()) return;
+    if (audio.paused) audio.volume = 0;
+    audio.play().then(() => {
+      GESTURES.forEach(g => removeEventListener(g, tap, true));
+      if (watching()) fade(VOLUME); else audio.pause();
+    }, () => {}); // blocked until the visitor taps: the next tap tries again
+  };
+
+  const GESTURES = ['pointerup', 'click', 'keydown'];
+  const tap = () => { if (audio.paused) start(); };
+  GESTURES.forEach(g => addEventListener(g, tap, true));
+
+  new IntersectionObserver(es => {
+    const now = es.at(-1).isIntersecting;
+    if (now === inView) return;
+    inView = now;
+    if (inView) start(); else if (!audio.paused) fade(0, () => audio.pause());
+  }, { rootMargin: '-60px 0px 0px' }).observe(hero); // 60px: the top bar covers that strip
+
+  // other tab or locked phone: stop at once (timers are too slow there for a fade)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { clearInterval(fading); audio.pause(); } else start();
+  });
 
   audio.addEventListener('ended', () => {
     i = (i + 1) % order.length;
     if (i === 0) order = [...TRACKS].sort(() => Math.random() - 0.5);
     audio.src = order[i];
-    play();
+    start();
   });
-  audio.addEventListener('pause', render);
-
-  btn.addEventListener('click', e => {
-    e.stopPropagation();
-    on = audio.paused;
-    store(localStorage, 'musicOff', on ? '0' : '1');
-    on ? play() : (audio.pause(), render());
+  addEventListener('pagehide', () => {
+    try { sessionStorage.setItem('music', JSON.stringify({ order, i, t: audio.currentTime })); } catch {}
   });
-
-  // First interaction anywhere starts the music (unless the visitor turned it off before).
-  const first = () => { removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true); if (on && audio.paused) play(); };
-  addEventListener('pointerdown', first, true);
-  addEventListener('keydown', first, true);
-
-  addEventListener('pagehide', () => store(sessionStorage, 'music', JSON.stringify({ order, i, t: audio.currentTime })));
-  render();
-  if (saved && on) play(); // coming from another page: most browsers let it resume; if not, the first tap starts it
 })();

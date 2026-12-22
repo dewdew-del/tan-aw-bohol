@@ -267,16 +267,6 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 @media (max-width: 420px) { .intro-logo { width: 96px; } .intro-text b { font-size: 1.6rem; } .intro-text span { font-size: .68rem; } }
 @media (prefers-reduced-motion: reduce) { .it-head, .it-arm, .it-eyes, .intro-text, .intro-fact, .intro-bar i { animation: none; } .intro-bar i { width: 100%; opacity: .5; } }
 
-/* background music toggle (js/music.js) */
-.music-btn { margin-left: auto; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 1.1rem; cursor: pointer; display: grid; place-items: center; position: relative; }
-.back + .music-btn { margin-left: 0; } /* map page: Back sits on the right, next to the music button */
-.music-btn:hover { border-color: var(--accent-2); color: var(--accent-2); }
-.music-btn:not(.playing)::after { content: ''; position: absolute; width: 2px; height: 22px; background: currentColor; transform: rotate(45deg); border-radius: 2px; }
-.music-btn.playing { color: #fff; background: var(--accent-2); border-color: var(--accent-2); }
-.music-btn.playing span { animation: music-bounce 1.2s ease-in-out infinite; }
-@keyframes music-bounce { 50% { transform: translateY(-2px); } }
-@media (prefers-reduced-motion: reduce) { .music-btn.playing span { animation: none; } }
-
 /* weather badge (js/weather.js): starts bottom-right, can be dragged like a chat head; on the map it starts above the zoom buttons */
 .map-page .wx { bottom: 110px; right: 10px; }
 .wx { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 1100; }
@@ -344,7 +334,7 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 @media (prefers-reduced-motion: reduce) { .ph.loading .cap > *, .pop-head.loading > *, #detail.loading .body *, #detail.fade-in :is(.pop-head, .body), .ph.fade-in .cap { animation: none; } .ph img { transition: none; } }
 
 .acct { position: relative; margin-left: auto; }
-.back + .acct, .acct + .music-btn { margin-left: 0; }
+.back + .acct { margin-left: 0; }
 .acct-btn { display: block; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; list-style: none; background: none; color: var(--fg); font: 600 .85rem var(--font-body); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
 .acct-btn::-webkit-details-marker { display: none; }
 .acct-btn:hover { border-color: var(--accent-2); color: var(--accent-2); }
@@ -423,7 +413,6 @@ a, button { touch-action: manipulation; } /* no double-tap zoom wait on taps */
   .brand { font-size: .9rem; gap: 8px; }
   .back, .acct-btn { font-size: .8rem; padding: 5px 11px; }
   .acct-btn { max-width: 88px; }
-  .music-btn { width: 32px; height: 32px; font-size: .95rem; }
   .search-toggle { font-size: .82rem; padding: 7px 13px; }
   .map-page .tools, .map-page .search-toggle { top: 60px; }
   .wx-btn { font-size: .85rem; padding: 4px 10px 4px 6px; }
