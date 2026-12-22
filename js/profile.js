@@ -2,6 +2,7 @@
 import { spots } from './spots.js';
 import { $, toast, esc, avatar } from './ui.js';
 import { db, user, onUser, signIn, showMe } from './account.js';
+import { reportHtml } from './report.js';
 import { avatarJpeg, photosHtml, MAX_PHOTOS } from './photos.js';
 
 const asked = new URLSearchParams(location.search).get('u');
@@ -54,7 +55,7 @@ async function load() {
       <small>${day(r.created_at)}</small>${r.body ? `<p>${esc(r.body)}</p>` : ''}${photosHtml(r, p.id, r.spot_id)}</li>`).join('')}</ul>` : '<p class="note">No reviews yet.</p>'}
     ${mine ? `<details class="hist"><summary>Delete my account</summary>
       <p>This deletes your profile, photos, reviews and likes from Tan-aw Bohol. It can't be undone. Your Google account is not affected.</p>
-      <button class="btn-solid btn-danger" type="button" id="pf-delete">Delete my account</button></details>` : ''}
+      <button class="btn-solid btn-danger" type="button" id="pf-delete">Delete my account</button></details>` : reportHtml('profile', p.id)}
     <p class="note"><a href="privacy.html">Privacy: what this site stores</a></p>`;
   if (!mine) return;
   showMe(p);

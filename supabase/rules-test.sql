@@ -64,6 +64,16 @@ begin
   delete from public.hearts;
   get diagnostics n = row_count; assert n = 0, 'can delete others'' hearts';
   assert (select count(*) from public.hearts) = 0, 'can see others'' hearts';
+  insert into public.reports (review_id, reason) select id, 'photo' from public.reviews where user_id = '00000000-0000-4000-8000-00000000000a';
+  insert into public.reports (profile_id, reason) values ('00000000-0000-4000-8000-00000000000a', 'spam');
+  begin insert into public.reports (profile_id, reason) values ('00000000-0000-4000-8000-00000000000a', 'spam'); assert false, 'can report twice';
+  exception when unique_violation then null; end;
+  begin insert into public.reports (reporter, profile_id, reason) values ('00000000-0000-4000-8000-00000000000a', '00000000-0000-4000-8000-00000000000b', 'spam'); assert false, 'can report as someone else';
+  exception when insufficient_privilege then null; end;
+  begin perform 1 from public.reports; assert false, 'can read reports';
+  exception when insufficient_privilege then null; end;
+  begin perform 1 from public.reports_to_check; assert false, 'can read the owner list of reports';
+  exception when insufficient_privilege then null; end;
 
   perform set_config('role', 'anon', true), set_config('request.jwt.claims', '{"role":"anon"}', true);
   assert (select count(*) from public.reviews where user_id = '00000000-0000-4000-8000-00000000000a') = 1, 'visitors can read reviews';
@@ -72,6 +82,8 @@ begin
   begin insert into public.reviews (spot_id, stars) values ('chocolate-hills', 5); assert false, 'visitor can post';
   exception when insufficient_privilege then null; end;
   begin perform 1 from public.hearts; assert false, 'visitor can read hearts';
+  exception when insufficient_privilege then null; end;
+  begin insert into public.reports (profile_id, reason) values ('00000000-0000-4000-8000-00000000000a', 'spam'); assert false, 'visitor can report';
   exception when insufficient_privilege then null; end;
   begin perform public.delete_my_account(); assert false, 'visitor can call delete account';
   exception when insufficient_privilege then null; end;

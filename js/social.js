@@ -3,6 +3,7 @@ import { toast, esc, avatar } from './ui.js';
 import { freeSlots } from './lib.js';
 import { reviewJpeg, photosHtml, photoUrl, MAX_PHOTOS } from './photos.js';
 import { db, user, onUser, signIn } from './account.js';
+import { reportHtml } from './report.js';
 
 let refresh = null; // reloads the card that is open now
 onUser(() => refresh?.());
@@ -19,7 +20,7 @@ const formHtml = mine => `<form class="rev-form">
   <div class="cta-row"><button class="btn-solid">${mine ? 'Save changes' : 'Post review'}</button>${mine ? '<button class="btn-text" type="button" data-delete>Delete</button>' : ''}</div></div>
 </form>`;
 
-const reviewHtml = (r, spotId) => `<li><a class="who" href="profile.html?u=${r.user_id}">${avatar(r.profiles)}<b>${esc(r.profiles.name)}</b></a> ${starsText(r.stars)} <small>${day(r.created_at)}</small>${r.body ? `<p>${esc(r.body)}</p>` : ''}${photosHtml(r, r.user_id, spotId)}</li>`;
+const reviewHtml = (r, spotId) => `<li><a class="who" href="profile.html?u=${r.user_id}">${avatar(r.profiles)}<b>${esc(r.profiles.name)}</b></a> ${starsText(r.stars)} <small>${day(r.created_at)}</small>${r.body ? `<p>${esc(r.body)}</p>` : ''}${photosHtml(r, r.user_id, spotId)}${r.user_id === user()?.id ? '' : reportHtml('review', r.id)}</li>`;
 
 // fills the Reviews row (`el`) and the heart button of one place
 export function showSocial(el, heartBtn, spotId) {
