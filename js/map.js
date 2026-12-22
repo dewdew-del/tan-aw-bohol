@@ -163,6 +163,7 @@ function renderDetail(s) {
       ${s.img ? '' : `<span class="pop-icon" aria-hidden="true">${ICONS[s.type] || '📍'}</span>`}
       <span class="kicker">${s.type}</span>
       <h3>${s.name}</h3>
+      ${s.near ? `<small class="pop-near">${s.near}</small>` : ''}
       ${s.credit ? `<small class="pop-credit">${s.credit}</small>` : ''}
     </header>
     <div class="body">

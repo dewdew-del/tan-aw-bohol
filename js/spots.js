@@ -103,7 +103,10 @@ export const spots = [
   "type": "Waterfall",
   "lat": 9.829941,
   "lon": 124.4196054,
-  "desc": "Bohol's tallest waterfall, in Candijay, falling in several tiers into a wide pool."
+  "desc": "Bohol's tallest waterfall, in Candijay, falling in several tiers into a wide pool.",
+  "img": "images/spots/can-umantad-falls.jpg",
+  "near": "Photo: the hills of Candijay nearby, not the falls",
+  "credit": "Photo: Macky888888, CC BY-SA 4.0, Wikimedia Commons"
  },
  {
   "id": "anda-beach-quinale",
@@ -181,7 +184,10 @@ export const spots = [
   "type": "Wildlife",
   "lat": 9.68,
   "lon": 123.94,
-  "desc": "Small sanctuary near the tarsier area with pythons, snakes and other reptiles."
+  "desc": "Small sanctuary near the tarsier area with pythons, snakes and other reptiles.",
+  "img": "images/spots/python-sanctuary-corella.jpg",
+  "near": "Photo: a python in Baclayon, not this place",
+  "credit": "Photo: shankar s., CC BY 2.0, Flickr (cropped)"
  },
  {
   "id": "hanging-bridge-sagbayan-peak",
@@ -209,7 +215,10 @@ export const spots = [
   "type": "Cave",
   "lat": 9.8034746,
   "lon": 124.5966017,
-  "desc": "Island off Anda with limestone caves and old burial sites, reached by boat."
+  "desc": "Island off Anda with limestone caves and old burial sites, reached by boat.",
+  "img": "images/spots/anda-beach-quinale.jpg",
+  "near": "Photo: Anda beach nearby, not the island",
+  "credit": "Photo: pinay06, CC BY 2.5, Wikimedia Commons"
  },
  {
   "id": "anda-cave-pools",
@@ -217,7 +226,10 @@ export const spots = [
   "type": "Cave",
   "lat": 9.7333265,
   "lon": 124.5703124,
-  "desc": "Cave pools in Anda where you can swim in clear blue-green water."
+  "desc": "Cave pools in Anda where you can swim in clear blue-green water.",
+  "img": "images/spots/anda-beach-quinale.jpg",
+  "near": "Photo: Anda beach nearby, not the pools",
+  "credit": "Photo: pinay06, CC BY 2.5, Wikimedia Commons"
  },
  {
   "id": "cadapdapan-rice-terraces",
@@ -244,7 +256,10 @@ export const spots = [
   "type": "Cave",
   "lat": 9.6,
   "lon": 123.81,
-  "desc": "Cave with a series of stone steps leading to a small chamber; visited with a local guide."
+  "desc": "Cave with a series of stone steps leading to a small chamber; visited with a local guide.",
+  "img": "images/spots/hinagdanan-cave.jpg",
+  "near": "Photo: Hinagdanan Cave nearby, not this cave",
+  "credit": "Photo: Pinay06 at English Wikipedia, CC BY 2.5, Wikimedia Commons"
  },
  {
   "id": "tagbilaran-city-hall-and-plaza",
