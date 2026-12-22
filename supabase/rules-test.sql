@@ -28,7 +28,21 @@ begin
   begin insert into public.reviews (user_id, spot_id, stars) values ('00000000-0000-4000-8000-00000000000b', 'chocolate-hills', 1); assert false, 'can post as someone else';
   exception when insufficient_privilege then null; end;
 
+  update public.profiles set name = 'Ana', bio = 'Taga Bohol';
+  get diagnostics n = row_count; assert n = 1, 'can edit own profile';
+  begin update public.profiles set bio = repeat('x', 161); assert false, 'bio over 160 allowed';
+  exception when check_violation then null; end;
+  begin update public.profiles set avatar_url = 'https://evil.example/x.jpg'; assert false, 'photo from any site allowed';
+  exception when check_violation then null; end;
+  insert into storage.objects (bucket_id, name) values ('avatars', '00000000-0000-4000-8000-00000000000a/avatar.jpg');
+  begin insert into storage.objects (bucket_id, name) values ('avatars', '00000000-0000-4000-8000-00000000000b/avatar.jpg'); assert false, 'can upload as someone else';
+  exception when insufficient_privilege then null; end;
+  begin insert into storage.objects (bucket_id, name) values ('avatars', '00000000-0000-4000-8000-00000000000a/other.jpg'); assert false, 'can upload any file name';
+  exception when insufficient_privilege then null; end;
+
   perform set_config('request.jwt.claims', b, true);
+  update public.profiles set bio = 'hacked' where id = '00000000-0000-4000-8000-00000000000a';
+  get diagnostics n = row_count; assert n = 0, 'can edit others'' profile';
   update public.reviews set body = 'hacked' where user_id = '00000000-0000-4000-8000-00000000000a';
   get diagnostics n = row_count; assert n = 0, 'can edit others'' review';
   delete from public.reviews where user_id = '00000000-0000-4000-8000-00000000000a';
@@ -39,6 +53,7 @@ begin
 
   perform set_config('role', 'anon', true), set_config('request.jwt.claims', '{"role":"anon"}', true);
   assert (select count(*) from public.reviews where user_id = '00000000-0000-4000-8000-00000000000a') = 1, 'visitors can read reviews';
+  assert public.profile_hearts('00000000-0000-4000-8000-00000000000a') = 1, 'visitors see heart count';
   assert (select hearts >= 1 and reviews >= 1 from public.spot_stats('loboc-river-cruise')), 'visitors see totals';
   begin insert into public.reviews (spot_id, stars) values ('chocolate-hills', 5); assert false, 'visitor can post';
   exception when insufficient_privilege then null; end;

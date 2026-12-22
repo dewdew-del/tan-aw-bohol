@@ -84,3 +84,9 @@ export function embedUrl({ kind, pano, lat, lon, heading = 0 }) {
   const id = kind === 'photo' ? wrapPhotoId(pano) : pano;
   return `https://www.google.com/maps/embed?pb=!4v1!6m8!1m7!1s${id}!2m2!1d${lat}!2d${lon}!3f${heading}!4f0!5f0.78`;
 }
+
+// biggest centred square inside a w x h photo, for profile pictures
+export function coverSquare(w, h) {
+  const size = Math.min(w, h);
+  return { sx: Math.round((w - size) / 2), sy: Math.round((h - size) / 2), size };
+}

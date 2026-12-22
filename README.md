@@ -16,6 +16,7 @@ An interactive tourism and cultural heritage map of Bohol, Philippines.
 - **My location (GPS, asked automatically when the site opens):** blue dot, distances from where you stand, and the weather badge switches to your location. Your location stays in your browser.
 - **Directions:** each spot has *Preview route* (road route, distance and drive time on the map, from GraphHopper, OpenStreetMap roads; the line follows you and redraws from where you are every 150 m you move) and *Navigate* (opens Google Maps for live turn-by-turn). Zoom in close to see real streets.
 - **Accounts, hearts and reviews:** visitors can browse everything without an account. After **Sign in** (top bar, Google) they can heart a place and leave one star review per place, then edit or delete it. Each place card shows the number of hearts, the average rating and the newest 30 reviews. Signing in brings you back to the place you were looking at, and the top bar then shows your first name (click it to sign out). Only a short name ("Ana C.") is public; emails and who hearted what stay private. Stored in Supabase (free plan). **For now only the project owner's Gmail can sign in:** the Google app is in Testing mode until it is published (see below). Still to come: privacy page, delete my account, comments, saved places, report button and email sign-up.
+- **Profiles:** every visitor who signs in gets a profile page (`profile.html`) with their photo, name, a short bio (up to 160 characters), their reviews and how many places they hearted. Click a name on a review to open it, or **My profile** in the account menu to edit your own: change the name and bio, upload a photo (it is cropped to a square and shrunk to 256 px on your phone before upload, so it is only a few KB), go back to your Google photo, or remove it. Photos may only come from Google or this site's own storage, and people can only change their own profile and photo.
 - **360° views:** 12 spots open a Google Maps 360° view inside the site (free embed, no key). 4 are walkable with arrows (Bilar forest, Loboc River, Bee Farm, Tagbilaran plaza); 8 are look-around visitor photos, credited inside each view. Your own walk-throughs in `js/tours.js` replace them (see TOURS.md).
 - **Background music:** "Kaanindot Sa Candijay" (0:47–1:30) and "Bagani" by Roel Rostata (from the chorus at 1:19 to the end), faded in and out and played in shuffled order. It starts on the first tap or key press (browsers block sound before that), carries on between pages, and the ♪ button in the top bar turns it off or on (`js/music.js`, files in `music/`).
 - **Fonts:** Inter Tight for headings, Figtree for text (Google Fonts).
@@ -36,7 +37,8 @@ No build step: plain HTML, CSS and ES modules, plus one Vercel function.
 | `js/sheet.js` | Phones: drag the place card down by its handle to close it |
 | `js/account.js` | Google sign-in (Supabase) and the account button in the top bar |
 | `js/social.js` | Hearts and star reviews on the place card |
-| `supabase/schema.sql`, `rules-test.sql` | Database tables with their security rules, and a test of those rules |
+| `profile.html`, `js/profile.js` | Profile page: photo, name, bio and reviews; edit your own and upload a photo |
+| `supabase/schema.sql`, `profiles.sql`, `rules-test.sql` | Database tables with their security rules, and a test of those rules |
 | `js/basemap.js` | The illustrated Bohol map shared by both pages |
 | `js/weather.js`, `js/rain.js` | Draggable weather badge and the Open-Meteo forecast |
 | `js/music.js`, `js/intro.js` | Background music and the intro screen |
@@ -69,14 +71,14 @@ See [TOURS.md](TOURS.md).
 The key stays on the server (`api/route.js`); the page never sees it. Without a key, *Preview route* says it's unavailable and *Navigate* still works. Locally, `python -m http.server` can't run the route function; use `npx vercel dev` with the key in a `.env.local` file to test it.
 
 ## Accounts and reviews (Supabase)
-1. Create a Supabase project and run `supabase/schema.sql` once in its **SQL Editor**. Then run `supabase/rules-test.sql`: it should answer "all rules OK" (it undoes everything it adds).
+1. Create a Supabase project and run `supabase/schema.sql`, then `supabase/profiles.sql` (bios, photos and the `avatars` storage bucket), once each in its **SQL Editor**. Then run `supabase/rules-test.sql`: it should answer "all rules OK" (it undoes everything it adds).
 2. Put the project URL and **publishable** key at the top of `js/account.js`. That key is meant to be public; the security rules protect the data. Never put a secret key in this repo.
 3. In **Authentication → URL Configuration** add the live address and `http://localhost:5173/**` as redirect URLs.
 4. In [Google Cloud](https://console.cloud.google.com/auth/clients) (project "Tan-aw Bohol"): **Clients → Create client → Web application**, and add `https://<project>.supabase.co/auth/v1/callback` under **Authorized redirect URIs**. Google shows the client secret only once.
 5. In Supabase, **Authentication → Sign In / Providers → Google**: paste the Client ID and secret, turn on **Enable Sign in with Google**, and save.
 6. While the Google app is in Testing mode, only emails listed under **Audience → Test users** can sign in. To let everyone sign in, click **Publish app** on the same page.
 
-To remove someone's review, delete its row in **Table Editor → reviews**. When you add a place to `js/spots.js`, add its id to the `spots` table too (`npm test` checks that `schema.sql` matches). The free plan pauses a project after a week without use; the map still works, and hearts and reviews return when you restore it.
+To remove someone's review, delete its row in **Table Editor → reviews**; to remove a bad photo, delete it in **Storage → avatars** and clear `avatar_url` in **Table Editor → profiles**. When you add a place to `js/spots.js`, add its id to the `spots` table too (`npm test` checks that `schema.sql` matches). The free plan pauses a project after a week without use; the map still works, and hearts and reviews return when you restore it.
 
 ## Deploy to Vercel
 Import this repo in Vercel, keep the defaults (Framework: Other, no build command), and deploy. Then put the link at the top of this README.

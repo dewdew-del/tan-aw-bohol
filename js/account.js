@@ -32,7 +32,7 @@ function render() {
   }
   const name = me.user_metadata?.full_name || me.user_metadata?.name || 'Visitor';
   box.innerHTML = `<details><summary class="acct-btn">${esc(name.split(' ')[0])}</summary>
-    <div class="acct-menu"><b>${esc(name)}</b><small>${esc(me.email || '')}</small><button class="btn-text" type="button">Sign out</button></div></details>`;
+    <div class="acct-menu"><b>${esc(name)}</b><small>${esc(me.email || '')}</small><a class="btn-text" href="profile.html">My profile</a><button class="btn-text" type="button">Sign out</button></div></details>`;
   box.querySelector('button').onclick = async () => {
     const { error } = await (await db).auth.signOut({ scope: 'local' });
     if (error) toast('Could not sign out. Please try again.');

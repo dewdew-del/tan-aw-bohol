@@ -1,5 +1,5 @@
 // Hearts and star reviews on the place card.
-import { toast, esc } from './ui.js';
+import { toast, esc, avatar } from './ui.js';
 import { db, user, onUser, signIn } from './account.js';
 
 let refresh = null; // reloads the card that is open now
@@ -16,7 +16,7 @@ const formHtml = mine => `<form class="rev-form">
   <div class="cta-row"><button class="btn-solid">${mine ? 'Save changes' : 'Post review'}</button>${mine ? '<button class="btn-text" type="button" data-delete>Delete</button>' : ''}</div>
 </form>`;
 
-const reviewHtml = r => `<li><b>${esc(r.profiles.name)}</b> ${starsText(r.stars)} <small>${day(r.created_at)}</small>${r.body ? `<p>${esc(r.body)}</p>` : ''}</li>`;
+const reviewHtml = r => `<li><a class="who" href="profile.html?u=${r.user_id}">${avatar(r.profiles)}<b>${esc(r.profiles.name)}</b></a> ${starsText(r.stars)} <small>${day(r.created_at)}</small>${r.body ? `<p>${esc(r.body)}</p>` : ''}</li>`;
 
 // fills `el` with the hearts and reviews of one place
 export function showSocial(el, spotId) {
@@ -37,7 +37,7 @@ export function showSocial(el, spotId) {
     // shortcut: shows the newest 30 reviews, add paging when a place gets more
     const [stats, reviews, heart, own] = (await Promise.all([
       sb.rpc('spot_stats', { spot: spotId }).single(),
-      sb.from('reviews').select('id,user_id,stars,body,created_at,profiles(name)').eq('spot_id', spotId).order('created_at', { ascending: false }).limit(30),
+      sb.from('reviews').select('id,user_id,stars,body,created_at,profiles(name,avatar_url)').eq('spot_id', spotId).order('created_at', { ascending: false }).limit(30),
       me ? sb.from('hearts').select('spot_id').eq('spot_id', spotId).maybeSingle() : { data: null },
       me ? sb.from('reviews').select('id,stars,body').eq('spot_id', spotId).eq('user_id', me.id).maybeSingle() : { data: null },
     ])).map(must);

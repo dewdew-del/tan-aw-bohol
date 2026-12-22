@@ -10,3 +10,8 @@ export function toast(msg) {
 
 // escape text from outside sources (Wikipedia) before putting it into HTML
 export const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// round profile photo, or the first letter of the name when there is none
+export const avatar = (p, cls = '') => p.avatar_url
+  ? `<img class="avatar ${cls}" src="${esc(p.avatar_url)}" alt="" referrerpolicy="no-referrer" loading="lazy">`
+  : `<span class="avatar ${cls}" aria-hidden="true">${esc((p.name || '?')[0].toUpperCase())}</span>`;

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { haversineKm, roadKm, rainSummary, shouldWarn, validateTours } from '../js/lib.js';
+import { coverSquare, haversineKm, roadKm, rainSummary, shouldWarn, validateTours } from '../js/lib.js';
 import { spots, TOP } from '../js/spots.js';
 import { tours } from '../js/tours.js';
 
@@ -21,6 +21,12 @@ test('every Top place id exists and has a photo', () => {
 test('the database knows exactly the same places as the map', () => {
   const sql = readFileSync(new URL('../supabase/schema.sql', import.meta.url), 'utf8');
   assert.deepEqual([...sql.matchAll(/^ {2}\('([\w-]+)'\)/gm)].map(m => m[1]).sort(), spots.map(s => s.id).sort());
+});
+
+test('coverSquare crops the middle of wide and tall photos', () => {
+  assert.deepEqual(coverSquare(400, 300), { sx: 50, sy: 0, size: 300 });
+  assert.deepEqual(coverSquare(300, 500), { sx: 0, sy: 100, size: 300 });
+  assert.deepEqual(coverSquare(256, 256), { sx: 0, sy: 0, size: 256 });
 });
 
 test('there are 28 spots with coordinates', () => {
