@@ -2,7 +2,7 @@
 import { spots } from './spots.js';
 import { coverSquare } from './lib.js';
 import { $, toast, esc, avatar } from './ui.js';
-import { db, user, onUser, signIn } from './account.js';
+import { db, user, onUser, signIn, showMe } from './account.js';
 
 const asked = new URLSearchParams(location.search).get('u');
 const placeName = Object.fromEntries(spots.map(s => [s.id, s.name]));
@@ -62,6 +62,7 @@ async function load() {
       <span class="stars-text" role="img" aria-label="${r.stars} out of 5 stars">${'★'.repeat(r.stars)}<i>${'★'.repeat(5 - r.stars)}</i></span>
       <small>${day(r.created_at)}</small>${r.body ? `<p>${esc(r.body)}</p>` : ''}</li>`).join('')}</ul>` : '<p class="note">No reviews yet.</p>'}`;
   if (!mine) return;
+  showMe(p);
 
   // save a change, then redraw; the form waits so a double tap can't send it twice
   const save = async (run, done) => {

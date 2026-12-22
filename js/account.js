@@ -1,6 +1,6 @@
 // Accounts (Supabase): sign in with Google, and the button in the top bar.
 // The key below is meant to be public; supabase/schema.sql decides who may read or change what.
-import { $, toast, esc } from './ui.js';
+import { $, toast, esc, avatar } from './ui.js';
 
 const PROJECT = 'https://ayujokmvfvlniduuwkoo.supabase.co';
 const KEY = 'sb_publishable_mbYkxIxU-X9YIhYjmVKaNQ_3bbpsjC4';
@@ -30,13 +30,24 @@ function render() {
     box.firstChild.onclick = signIn;
     return;
   }
-  const name = me.user_metadata?.full_name || me.user_metadata?.name || 'Visitor';
-  box.innerHTML = `<details><summary class="acct-btn">${esc(name.split(' ')[0])}</summary>
-    <div class="acct-menu"><b>${esc(name)}</b><small>${esc(me.email || '')}</small><a class="btn-text" href="profile.html">My profile</a><button class="btn-text" type="button">Sign out</button></div></details>`;
+  box.innerHTML = `<details><summary class="acct-photo" aria-label="Your account"></summary>
+    <div class="acct-menu"><b></b><small>${esc(me.email || '')}</small><a class="btn-text" href="profile.html">My profile</a><button class="btn-text" type="button">Sign out</button></div></details>`;
   box.querySelector('button').onclick = async () => {
     const { error } = await (await db).auth.signOut({ scope: 'local' });
     if (error) toast('Could not sign out. Please try again.');
   };
+  // first letter right away, then the photo and name from their profile (stays a letter if that can't load)
+  showMe({ name: me.user_metadata?.full_name || me.user_metadata?.name || 'Visitor' });
+  const id = me.id;
+  db.then(sb => sb.from('profiles').select('name,avatar_url').eq('id', id).maybeSingle())
+    .then(({ data }) => { if (data && me?.id === id) showMe(data); }).catch(() => {});
+}
+// the round photo in the top bar and the name in its menu (js/profile.js calls this after an edit)
+export function showMe(p) {
+  const box = $('account');
+  if (!box.querySelector('.acct-photo')) return;
+  box.querySelector('.acct-photo').innerHTML = avatar(p);
+  box.querySelector('.acct-menu b').textContent = p.name;
 }
 document.addEventListener('click', e => { if (!e.target.closest('#account')) $('account').querySelector('details')?.removeAttribute('open'); });
 
