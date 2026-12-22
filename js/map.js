@@ -3,6 +3,7 @@ import { spots } from './spots.js';
 import { tours } from './tours.js';
 import { views } from './views.js';
 import { history as spotHistory } from './history.js';
+import { visit, CHECKED } from './visit.js';
 import { haversineKm, roadKm, navLink } from './lib.js';
 import { $, toast, esc } from './ui.js';
 import { createRoutes } from './route.js';
@@ -134,12 +135,32 @@ function readMore(s, historyMore) {
     </div>`;
 }
 
+// fees, hours and tips, folded away under "Before you go"
+function visitHtml(s) {
+  const v = visit[s.id];
+  if (!v) return '';
+  const rows = [['Fee', v.fee], ['Hours', v.hours], ['Time needed', v.stay], ['Tip', v.tip]].filter(r => r[1]);
+  return `<details class="acc" id="visit"><summary>Before you go <span class="acc-side">Fees and hours</span></summary><div>
+    <dl class="visit">${rows.map(([k, t]) => `<dt>${k}</dt><dd>${t}</dd>`).join('')}</dl>
+    <p class="note">Fees and hours can change, so ask before you go. Checked ${CHECKED}. <a href="${v.src}" target="_blank" rel="noopener">Source</a></p></div></details>`;
+}
+
+// phones open their share menu; other browsers copy the link
+async function share(s) {
+  const url = `${location.origin}/map.html#${s.id}`;
+  try {
+    if (navigator.share) await navigator.share({ title: `${s.name} · Tan-aw Bohol`, url });
+    else { await navigator.clipboard.writeText(url); toast('Link copied.'); }
+  } catch (e) { if (e.name !== 'AbortError') toast('The link could not be shared. Copy it from the address bar.'); } // AbortError: closed the menu
+}
+
 // icons of the button row on the place card
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ACT = {
   nav: svg('<path d="M21 3 3 10.5l7.5 3L13.5 21z"/>'),
   route: svg('<circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><path d="M8.5 18.5H15a3.25 3.25 0 0 0 0-6.5H9a3.25 3.25 0 0 1 0-6.5h6.5"/>'),
   look: svg('<ellipse cx="12" cy="12" rx="9.5" ry="4"/><path d="M12 2.5c2.3 2.6 3.5 5.8 3.5 9.5s-1.2 6.9-3.5 9.5c-2.3-2.6-3.5-5.8-3.5-9.5s1.2-6.9 3.5-9.5z"/>'),
+  share: svg('<path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12.5V20h14v-7.5"/>'),
   heart: svg('<path d="M12 20.5C5.5 16 3 12.7 3 9.2A4.7 4.7 0 0 1 12 7a4.7 4.7 0 0 1 9 2.2c0 3.5-2.5 6.8-9 11.3z"/>'),
 };
 function renderDetail(s) {
@@ -148,6 +169,7 @@ function renderDetail(s) {
   $('detail').innerHTML = `
     <div class="grab" aria-hidden="true"></div>
     <button class="x" id="close-detail" type="button" aria-label="Close">&times;</button>
+    <button class="x share" id="share" type="button" aria-label="Share this place">${ACT.share}</button>
     <header class="pop-head${s.img ? ' loading' : ' plain'}" id="pop-head">
       ${s.img ? '' : `<span class="pop-icon" aria-hidden="true">${ICONS[s.type] || '📍'}</span>`}
       <span class="kicker">${s.type}</span>
@@ -164,6 +186,7 @@ function renderDetail(s) {
         <button class="act heart" type="button" id="heart" aria-pressed="false">${ACT.heart}<span>Like</span></button>
       </div>
       <div class="accs">
+        ${visitHtml(s)}
         <details class="acc" id="social" data-spot="${s.id}"><summary>Reviews <span class="acc-side"></span></summary><div class="social"></div></details>
         ${spotHistory[s.id] ? `<details class="acc hist" id="history"><summary>History and name</summary><p>${spotHistory[s.id]}</p></details>` : ''}
       </div>
@@ -190,6 +213,7 @@ function renderDetail(s) {
     } catch { delete hist.dataset.more; } // offline: try again next time it is opened
   });
   $('close-detail').onclick = closeDetail;
+  $('share').onclick = () => share(s);
   $('show-route').addEventListener('click', () => routes.showRoute(fromPoint(), s));
   if (tours[s.id] || views[s.id]) $('walk').onclick = () => openTour(s);
   loadRain(s).then(sum => {

@@ -168,6 +168,11 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 .drawer .x { position: absolute; top: 12px; right: 12px; z-index: 3; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(10,30,34,.38); color: #fff; font-size: 1.25rem; line-height: 1; cursor: pointer; transition: background .15s; } /* z-index: above the photo and the phone drag handle */
 .drawer .x::after { content: ''; position: absolute; inset: -6px; } /* easier to tap than it looks */
 .drawer .x:hover { background: rgba(10,30,34,.7); }
+.drawer .x.share { right: 56px; }
+.x.share svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.visit { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0 0 12px; font-size: .95rem; line-height: 1.5; }
+.visit dt { color: var(--muted); }
+.visit dd { margin: 0; }
 .pop-credit { position: absolute; right: 12px; bottom: 6px; max-width: 70%; font-size: .62rem; color: rgba(255,255,255,.75); text-align: right; }
 .pop-head { position: relative; height: 260px; background-size: cover; background-position: center; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 22px 26px; color: #fff; }
 .pop-head .kicker { font: 600 .72rem var(--font-body); letter-spacing: .18em; text-transform: uppercase; color: #f6c36a; }
@@ -411,6 +416,10 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 .pf-file:has(:focus-visible) { outline: 3px solid #e8a33d; }
 .profile label { color: var(--fg); font-weight: 600; }
 .profile input:not([type=file]) { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font: 400 1rem var(--font-body); }
+.saved { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.saved a { display: grid; gap: 6px; color: var(--fg); text-decoration: none; font-size: .95rem; }
+.saved a:hover { color: var(--accent); }
+.saved img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
 .profile .revs p { margin: 4px 0 0; white-space: pre-line; }
 .profile .revs a { color: var(--fg); }
 .btn-danger, .btn-danger:hover { background: #b3261e; }
