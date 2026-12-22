@@ -1,0 +1,74 @@
+// Hearts and star reviews on the place card.
+import { toast, esc } from './ui.js';
+import { db, user, onUser, signIn } from './account.js';
+
+let refresh = null; // reloads the card that is open now
+onUser(() => refresh?.());
+
+const must = ({ data, error }) => { if (error) throw error; return data; };
+const day = t => new Date(t).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+const starsText = n => `<span class="stars-text" role="img" aria-label="${n} out of 5 stars">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
+
+const formHtml = mine => `<form class="rev-form">
+  <fieldset class="stars"><legend>Your rating</legend>${[1, 2, 3, 4, 5].map(n =>
+    `<label><input type="radio" name="stars" value="${n}" required ${mine?.stars === n ? 'checked' : ''} aria-label="${n} star${n > 1 ? 's' : ''}">★</label>`).join('')}</fieldset>
+  <textarea name="body" maxlength="1000" rows="3" aria-label="Your review" placeholder="How was it? (optional)">${esc(mine?.body || '')}</textarea>
+  <div class="cta-row"><button class="btn-solid">${mine ? 'Save changes' : 'Post review'}</button>${mine ? '<button class="btn-text" type="button" data-delete>Delete</button>' : ''}</div>
+</form>`;
+
+const reviewHtml = r => `<li><b>${esc(r.profiles.name)}</b> ${starsText(r.stars)} <small>${day(r.created_at)}</small>${r.body ? `<p>${esc(r.body)}</p>` : ''}</li>`;
+
+// fills `el` with the hearts and reviews of one place
+export function showSocial(el, spotId) {
+  el.innerHTML = '<p class="note">Loading reviews…</p>';
+
+  // run a change, then show the new state; the buttons wait so a double tap can't send it twice
+  const change = async run => {
+    if (el.dataset.busy) return;
+    el.dataset.busy = '1';
+    try { must(await run(await db)); await load(); }
+    catch { toast('That could not be saved. Please try again.'); }
+    finally { delete el.dataset.busy; }
+  };
+
+  async function load() {
+    const me = user();
+    const sb = await db;
+    // shortcut: shows the newest 30 reviews, add paging when a place gets more
+    const [stats, reviews, heart, own] = (await Promise.all([
+      sb.rpc('spot_stats', { spot: spotId }).single(),
+      sb.from('reviews').select('id,user_id,stars,body,created_at,profiles(name)').eq('spot_id', spotId).order('created_at', { ascending: false }).limit(30),
+      me ? sb.from('hearts').select('spot_id').eq('spot_id', spotId).maybeSingle() : { data: null },
+      me ? sb.from('reviews').select('id,stars,body').eq('spot_id', spotId).eq('user_id', me.id).maybeSingle() : { data: null },
+    ])).map(must);
+    if (me?.id !== user()?.id) return; // signed in or out meanwhile: the newer load fills the card
+
+    el.innerHTML = `
+      <div class="social-row">
+        <button class="heart" type="button" aria-pressed="${!!heart}" aria-label="Heart this place, ${stats.hearts} so far">${heart ? '♥' : '♡'} ${stats.hearts}</button>
+        <span>${stats.reviews ? `<b>★ ${Number(stats.stars).toFixed(1)}</b> (${stats.reviews} review${stats.reviews === 1 ? '' : 's'})` : 'No reviews yet'}</span>
+      </div>
+      <details class="hist"${own ? '' : ' open'}><summary>${own ? 'Edit your review' : 'Write a review'}</summary>
+        ${me ? formHtml(own) : '<button class="btn-text" type="button" data-signin>Sign in with Google to write a review</button>'}</details>
+      ${reviews.length ? `<ul class="revs">${reviews.map(reviewHtml).join('')}</ul>` : ''}`;
+
+    el.querySelector('.heart').onclick = () => !me ? signIn() : change(sb => heart
+      ? sb.from('hearts').delete().eq('spot_id', spotId).eq('user_id', me.id)
+      : sb.from('hearts').insert({ spot_id: spotId }));
+    el.querySelector('[data-signin]')?.addEventListener('click', signIn);
+    el.querySelector('[data-delete]')?.addEventListener('click', () => {
+      if (confirm('Delete your review?')) change(sb => sb.from('reviews').delete().eq('id', own.id));
+    });
+    el.querySelector('form')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const review = { stars: Number(f.get('stars')), body: f.get('body').trim() };
+      change(sb => own
+        ? sb.from('reviews').update(review).eq('id', own.id)
+        : sb.from('reviews').insert({ spot_id: spotId, ...review }));
+    });
+  }
+
+  refresh = () => load().catch(() => { el.innerHTML = '<p class="note">Reviews are unavailable right now.</p>'; });
+  refresh();
+}

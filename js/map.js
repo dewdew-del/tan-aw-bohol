@@ -8,6 +8,7 @@ import { $, toast, esc } from './ui.js';
 import { createRoutes } from './route.js';
 import { openTour, closeTour } from './tour.js';
 import { dragToClose } from './sheet.js';
+import { showSocial } from './social.js';
 import { loadRain } from './rain.js';
 import { weatherAt } from './weather.js';
 import { createBoholMap, islandBounds, spotIcon, meIcon, watchLocation, ICONS } from './basemap.js';
@@ -135,6 +136,7 @@ function renderDetail(s) {
   const from = fromPoint();
   const km = from && from.id !== s.id ? roadKm(haversineKm(from, s)) : null;
   const bg = s.img ? `background-image:linear-gradient(180deg,rgba(10,30,34,0) 40%,rgba(10,30,34,.78)),url('${s.img}')` : '';
+  const social = $('social')?.dataset.spot === s.id ? $('social') : null; // same card drawn again: keep a half-written review
   $('detail').hidden = $('backdrop').hidden = false;
   $('detail').innerHTML = `
     <div class="grab" aria-hidden="true"></div>
@@ -157,7 +159,9 @@ function renderDetail(s) {
         ${tours[s.id] || views[s.id] ? `<button class="btn-text" type="button" id="walk">${tours[s.id] || views[s.id].walk ? 'Walk around in 360°' : 'Look around in 360°'}</button>` : ''}
       </div>
       ${spotHistory[s.id] ? `<details class="hist"><summary>History and name</summary><p>${spotHistory[s.id]}</p></details>` : ''}
+      <section id="social" class="social" data-spot="${s.id}" aria-label="Hearts and reviews"></section>
     </div>`;
+  if (social) $('social').replaceWith(social); else showSocial($('social'), s.id);
   // loading shimmer on the header until the photo has downloaded, then show it
   $('detail').classList.remove('fade-in');
   $('detail').classList.toggle('loading', !!s.img); // reset if the last card was still loading
@@ -215,5 +219,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !closeTour
 
 renderList();
 // map.html#chocolate-hills opens that spot (used by the home page's photo panels)
-const fromHash = spots.find(s => s.id === location.hash.slice(1));
+// or the spot that was open before signing in (js/account.js)
+const fromHash = spots.find(s => s.id === (location.hash.slice(1) || sessionStorage.getItem('returnSpot')));
 if (fromHash) select(fromHash, true);
+sessionStorage.removeItem('returnSpot');

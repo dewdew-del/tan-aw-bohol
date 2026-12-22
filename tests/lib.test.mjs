@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { haversineKm, roadKm, rainSummary, shouldWarn, validateTours } from '../js/lib.js';
@@ -15,6 +16,11 @@ test('roadKm is straight-line x 1.3', () => assert.equal(roadKm(10), 13));
 
 test('every Top place id exists and has a photo', () => {
   for (const id of TOP) assert.ok(spots.find(s => s.id === id)?.img, `missing or no photo: ${id}`);
+});
+
+test('the database knows exactly the same places as the map', () => {
+  const sql = readFileSync(new URL('../supabase/schema.sql', import.meta.url), 'utf8');
+  assert.deepEqual([...sql.matchAll(/^ {2}\('([\w-]+)'\)/gm)].map(m => m[1]).sort(), spots.map(s => s.id).sort());
 });
 
 test('there are 28 spots with coordinates', () => {

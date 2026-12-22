@@ -1,0 +1,50 @@
+-- Checks the security rules with two made-up people, then undoes everything (rollback).
+-- Run in Supabase > SQL Editor: it returns "all rules OK" or stops with the rule that failed.
+begin;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-4000-8000-00000000000a', 'a@example.test', '{"full_name":"Ana Maria Cruz"}'),
+  ('00000000-0000-4000-8000-00000000000b', 'b@example.test', '{}');
+
+do $$
+declare
+  a text := '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
+  b text := '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}';
+  n int;
+begin
+  assert (select name from public.profiles where id = '00000000-0000-4000-8000-00000000000a') = 'Ana C.', 'short public name';
+  assert (select name from public.profiles where id = '00000000-0000-4000-8000-00000000000b') = 'Visitor', 'fallback name';
+
+  perform set_config('role', 'authenticated', true), set_config('request.jwt.claims', a, true);
+  insert into public.hearts (spot_id) values ('loboc-river-cruise');
+  insert into public.reviews (spot_id, stars, body) values ('loboc-river-cruise', 5, 'Nindot!');
+  update public.reviews set stars = 4 where spot_id = 'loboc-river-cruise';
+  get diagnostics n = row_count; assert n = 1, 'can edit own review';
+  begin insert into public.reviews (spot_id, stars) values ('loboc-river-cruise', 1); assert false, 'second review allowed';
+  exception when unique_violation then null; end;
+  begin insert into public.reviews (spot_id, stars) values ('chocolate-hills', 6); assert false, '6 stars allowed';
+  exception when check_violation then null; end;
+  begin insert into public.hearts (spot_id) values ('not-a-place'); assert false, 'unknown place allowed';
+  exception when foreign_key_violation then null; end;
+  begin insert into public.reviews (user_id, spot_id, stars) values ('00000000-0000-4000-8000-00000000000b', 'chocolate-hills', 1); assert false, 'can post as someone else';
+  exception when insufficient_privilege then null; end;
+
+  perform set_config('request.jwt.claims', b, true);
+  update public.reviews set body = 'hacked' where user_id = '00000000-0000-4000-8000-00000000000a';
+  get diagnostics n = row_count; assert n = 0, 'can edit others'' review';
+  delete from public.reviews where user_id = '00000000-0000-4000-8000-00000000000a';
+  get diagnostics n = row_count; assert n = 0, 'can delete others'' review';
+  delete from public.hearts;
+  get diagnostics n = row_count; assert n = 0, 'can delete others'' hearts';
+  assert (select count(*) from public.hearts) = 0, 'can see others'' hearts';
+
+  perform set_config('role', 'anon', true), set_config('request.jwt.claims', '{"role":"anon"}', true);
+  assert (select count(*) from public.reviews where user_id = '00000000-0000-4000-8000-00000000000a') = 1, 'visitors can read reviews';
+  assert (select hearts >= 1 and reviews >= 1 from public.spot_stats('loboc-river-cruise')), 'visitors see totals';
+  begin insert into public.reviews (spot_id, stars) values ('chocolate-hills', 5); assert false, 'visitor can post';
+  exception when insufficient_privilege then null; end;
+  begin perform 1 from public.hearts; assert false, 'visitor can read hearts';
+  exception when insufficient_privilege then null; end;
+  perform set_config('role', 'postgres', true);
+end $$;
+rollback;
+select 'all rules OK' as result;

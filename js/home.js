@@ -4,6 +4,7 @@ import { tours } from './tours.js';
 import { views } from './views.js';
 import { weatherAt } from './weather.js';
 import { $, toast } from './ui.js';
+import './account.js';
 import { createBoholMap, islandBounds, spotIcon, meIcon, watchLocation } from './basemap.js';
 
 const L = window.L;

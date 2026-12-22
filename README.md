@@ -15,6 +15,7 @@ An interactive tourism and cultural heritage map of Bohol, Philippines.
 - **Weather badge** (starts bottom-right; drag it anywhere like a chat head, it snaps to the nearest side and remembers where you left it): the icon follows the current sky (sun, moon, partly cloudy, cloudy, rain, thunderstorm) with the temperature; hover or tap it for the chance of rain now, in the next 3 hours and for the rest of today. Shows Tagbilaran until your location is known, then "Near you".
 - **My location (GPS, asked automatically when the site opens):** blue dot, distances from where you stand, and the weather badge switches to your location. Your location stays in your browser.
 - **Directions:** each spot has *Preview route* (road route, distance and drive time on the map, from GraphHopper, OpenStreetMap roads; the line follows you and redraws from where you are every 150 m you move) and *Navigate* (opens Google Maps for live turn-by-turn). Zoom in close to see real streets.
+- **Accounts, hearts and reviews:** visitors can browse everything without an account. After **Sign in** (top bar, Google) they can heart a place and leave one star review per place, then edit or delete it. Only a short name ("Ana C.") is public; emails and who hearted what stay private. Stored in Supabase (free plan).
 - **360° views:** 12 spots open a Google Maps 360° view inside the site (free embed, no key). 4 are walkable with arrows (Bilar forest, Loboc River, Bee Farm, Tagbilaran plaza); 8 are look-around visitor photos, credited inside each view. Your own walk-throughs in `js/tours.js` replace them (see TOURS.md).
 - **Background music:** "Kaanindot Sa Candijay" (0:47–1:30) and "Bagani" by Roel Rostata (from the chorus at 1:19 to the end), faded in and out and played in shuffled order. It starts on the first tap or key press (browsers block sound before that), carries on between pages, and the ♪ button in the top bar turns it off or on (`js/music.js`, files in `music/`).
 - **Fonts:** Inter Tight for headings, Figtree for text (Google Fonts).
@@ -33,6 +34,9 @@ No build step: plain HTML, CSS and ES modules, plus one Vercel function.
 | `js/route.js` | Preview route (asks `/api/route`, draws the road, redraws as you move) |
 | `js/tour.js` | 360° viewer (Google Maps views and our own walk-throughs) |
 | `js/sheet.js` | Phones: drag the place card down by its handle to close it |
+| `js/account.js` | Google sign-in (Supabase) and the account button in the top bar |
+| `js/social.js` | Hearts and star reviews on the place card |
+| `supabase/schema.sql`, `rules-test.sql` | Database tables with their security rules, and a test of those rules |
 | `js/basemap.js` | The illustrated Bohol map shared by both pages |
 | `js/weather.js`, `js/rain.js` | Draggable weather badge and the Open-Meteo forecast |
 | `js/music.js`, `js/intro.js` | Background music and the intro screen |
@@ -63,6 +67,14 @@ See [TOURS.md](TOURS.md).
 2. In Vercel: Project → Settings → Environment Variables → add `GRAPHHOPPER_API_KEY` = your key, then redeploy.
 
 The key stays on the server (`api/route.js`); the page never sees it. Without a key, *Preview route* says it's unavailable and *Navigate* still works. Locally, `python -m http.server` can't run the route function; use `npx vercel dev` with the key in a `.env.local` file to test it.
+
+## Accounts and reviews (Supabase)
+1. Create a Supabase project and run `supabase/schema.sql` once in its **SQL Editor**. Then run `supabase/rules-test.sql`: it should answer "all rules OK" (it undoes everything it adds).
+2. Put the project URL and **publishable** key at the top of `js/account.js`. That key is meant to be public; the security rules protect the data. Never put a secret key in this repo.
+3. In **Authentication → URL Configuration** add the live address and `http://localhost:5173/**` as redirect URLs.
+4. In **Authentication → Sign In / Providers → Google** paste a Google OAuth client ID and secret.
+
+To remove someone's review, delete its row in **Table Editor → reviews**. When you add a place to `js/spots.js`, add its id to the `spots` table too (`npm test` checks that `schema.sql` matches). The free plan pauses a project after a week without use; the map still works, and hearts and reviews return when you restore it.
 
 ## Deploy to Vercel
 Import this repo in Vercel, keep the defaults (Framework: Other, no build command), and deploy. Then put the link at the top of this README.
