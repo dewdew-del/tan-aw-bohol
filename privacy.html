@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy · Tan-aw Bohol</title>
+<meta name="description" content="What Tan-aw Bohol stores about you, who else receives data, and how to delete your account.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="images/logo.svg" type="image/svg+xml">
+</head>
+<body>
+<nav class="top">
+  <a class="brand" href="index.html"><img class="nlogo" src="images/logo.svg" alt=""><span>Tan-aw Bohol</span></a>
+  <div class="links"><a href="index.html">Home</a><a href="map.html">Map</a></div>
+  <a class="back" href="index.html">← Home</a>
+  <div id="account" class="acct"></div>
+</nav>
+
+<main class="profile privacy">
+  <h1>Privacy</h1>
+  <p class="note">Last updated 22 December 2026</p>
+  <p>Tan-aw Bohol is a school project about the tourist and heritage places of Bohol. You can use the map, photos and weather without an account. There are no ads and no tracking or analytics tools on this site.</p>
+
+  <h2>If you sign in</h2>
+  <p>We use Google sign-in, so we never see your password. We store:</p>
+  <ul>
+    <li><b>From Google:</b> your name, email address and profile photo link.</li>
+    <li><b>What you add:</b> your bio, photos you upload, your star reviews and the places you like. Photos are redrawn on your device before upload, which removes hidden data such as where they were taken.</li>
+  </ul>
+  <p>We use this only to run your account and show your reviews.</p>
+
+  <h2>What other people can see</h2>
+  <ul>
+    <li><b>Public:</b> your display name (at first a short one, like "Ana C."), photo, bio, reviews with their photos, and how many places you liked.</li>
+    <li><b>Not public:</b> your email, your full Google name and which places you liked. The site owner can see these in the database.</li>
+  </ul>
+
+  <h2>Your location</h2>
+  <p>Your browser asks first, and the site works if you say no. We don't store your location. It is used on your device to show distances, and parts of it are sent out for two features:</p>
+  <ul>
+    <li><b>Weather:</b> your rough area (about 1 km) goes to Open-Meteo.</li>
+    <li><b>Route:</b> only after you tap Route, your position to about 100 m goes through our server to GraphHopper, and is sent again as you move while the route is open. The answer may be kept on our server for a day to save requests, without your name.</li>
+  </ul>
+
+  <h2>Services this site uses</h2>
+  <p>Like any website, these services receive your IP address when your browser contacts them. Each has its own privacy policy.</p>
+  <ul>
+    <li><b>Vercel</b> hosts the site, and <b>Supabase</b> stores the accounts and reviews on servers in Singapore.</li>
+    <li><b>Google</b> provides sign-in, fonts, Google profile photos, 360° views and the Navigate link.</li>
+    <li><b>OpenStreetMap</b> provides street maps when you zoom in, <b>Open-Meteo</b> the weather and <b>GraphHopper</b> the routes.</li>
+    <li><b>cdnjs</b> and <b>jsDelivr</b> deliver parts of the site's code.</li>
+  </ul>
+
+  <h2>What is saved in your browser</h2>
+  <p>Your sign-in, where you moved the weather badge, and small notes such as where the music stopped. We don't use advertising cookies. Google may set its own when you sign in or open a 360° view.</p>
+
+  <h2>Changing or deleting your data</h2>
+  <ul>
+    <li><b>Change it:</b> edit your name, bio and photo in <a href="profile.html">My profile</a>, and your reviews on each place.</li>
+    <li><b>Delete everything:</b> open <a href="profile.html">My profile</a> and choose <b>Delete my account</b>. Your account, photos, reviews and likes are removed right away. Copies of a photo can stay in web caches for a short time, and our providers may keep technical logs or backups for a while.</li>
+    <li>We keep your data until you delete it or the project ends.</li>
+  </ul>
+
+  <h2>Your rights and questions</h2>
+  <p>Under the Philippine Data Privacy Act you can ask to see, correct or delete your data, and you can complain to the <a href="https://privacy.gov.ph/" target="_blank" rel="noopener">National Privacy Commission</a>. For questions, write to us on the project's <a href="https://github.com/dewdew-del/tan-aw-bohol/issues" target="_blank" rel="noopener">GitHub page</a>. Messages there are public, so please don't post personal details.</p>
+</main>
+
+<div id="toast" class="toast" role="alert" hidden></div>
+<script type="module" src="js/account.js"></script>
+</body>
+</html>

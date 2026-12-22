@@ -7,9 +7,10 @@ const manilaNow = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Man
 export async function loadRain(p) {
   const key = `${p.lat.toFixed(2)},${p.lon.toFixed(2)}`;
   const hit = cache.get(key);
+  // only the rough area (about 1 km) is sent, never the visitor's exact position
   if (!hit || Date.now() - hit.at > 30 * 60 * 1000) {
     try {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&hourly=precipitation_probability&current=weather_code,temperature_2m,is_day&forecast_days=2&timezone=Asia%2FManila`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(2)}&longitude=${p.lon.toFixed(2)}&hourly=precipitation_probability&current=weather_code,temperature_2m,is_day&forecast_days=2&timezone=Asia%2FManila`;
       const r = await fetch(url, { signal: AbortSignal.timeout(10000) }); // weak mobile data: don't hang forever
       if (!r.ok) throw new Error(r.status);
       const j = await r.json();

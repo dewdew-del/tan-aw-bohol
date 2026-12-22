@@ -90,3 +90,12 @@ export function coverSquare(w, h) {
   const size = Math.min(w, h);
   return { sx: Math.round((w - size) / 2), sy: Math.round((h - size) / 2), size };
 }
+
+// size of a w x h photo shrunk to at most `max` on its long side (never enlarged)
+export function fitInside(w, h, max) {
+  const k = Math.min(1, max / Math.max(w, h));
+  return { w: Math.round(w * k), h: Math.round(h * k) };
+}
+
+// file slots (1 to max) that are still free, given the names kept on a review, e.g. ['1.jpg?v=...']
+export const freeSlots = (kept, max) => Array.from({ length: max }, (_, i) => i + 1).filter(n => !kept.some(k => k.startsWith(n + '.')));

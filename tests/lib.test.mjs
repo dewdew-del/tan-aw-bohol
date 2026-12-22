@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { coverSquare, haversineKm, roadKm, rainSummary, shouldWarn, validateTours } from '../js/lib.js';
+import { coverSquare, fitInside, freeSlots, haversineKm, roadKm, rainSummary, shouldWarn, validateTours } from '../js/lib.js';
 import { spots, TOP } from '../js/spots.js';
 import { tours } from '../js/tours.js';
 
@@ -27,6 +27,14 @@ test('coverSquare crops the middle of wide and tall photos', () => {
   assert.deepEqual(coverSquare(400, 300), { sx: 50, sy: 0, size: 300 });
   assert.deepEqual(coverSquare(300, 500), { sx: 0, sy: 100, size: 300 });
   assert.deepEqual(coverSquare(256, 256), { sx: 0, sy: 0, size: 256 });
+});
+
+test('review photos shrink to the long side, never grow, and use free slots', () => {
+  assert.deepEqual(fitInside(4000, 3000, 1200), { w: 1200, h: 900 });
+  assert.deepEqual(fitInside(3000, 4000, 1200), { w: 900, h: 1200 });
+  assert.deepEqual(fitInside(800, 600, 1200), { w: 800, h: 600 });
+  assert.deepEqual(freeSlots(['2.jpg?v=1734850000000'], 3), [1, 3]);
+  assert.deepEqual(freeSlots([], 3), [1, 2, 3]);
 });
 
 test('there are 28 spots with coordinates', () => {

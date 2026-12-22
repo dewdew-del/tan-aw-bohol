@@ -40,7 +40,21 @@ begin
   begin insert into storage.objects (bucket_id, name) values ('avatars', '00000000-0000-4000-8000-00000000000a/other.jpg'); assert false, 'can upload any file name';
   exception when insufficient_privilege then null; end;
 
+  update public.reviews set photos = '{1.jpg?v=1734850000000,3.jpg?v=1734850000000}';
+  begin update public.reviews set photos = '{https://evil.example/x.jpg}'; assert false, 'review photo from any site allowed';
+  exception when check_violation then null; end;
+  begin update public.reviews set photos = '{1.jpg?v=1734850000000,2.jpg?v=1734850000000,3.jpg?v=1734850000000,1.jpg?v=1734850000000}'; assert false, '4 review photos allowed';
+  exception when check_violation then null; end;
+  insert into storage.objects (bucket_id, name) values ('review-photos', '00000000-0000-4000-8000-00000000000a/loboc-river-cruise/1.jpg');
+  begin insert into storage.objects (bucket_id, name) values ('review-photos', '00000000-0000-4000-8000-00000000000a/loboc-river-cruise/4.jpg'); assert false, 'slot 4 allowed';
+  exception when insufficient_privilege then null; end;
+  begin insert into storage.objects (bucket_id, name) values ('review-photos', '00000000-0000-4000-8000-00000000000a/not-a-place/1.jpg'); assert false, 'photo for unknown place allowed';
+  exception when insufficient_privilege then null; end;
+  begin insert into storage.objects (bucket_id, name) values ('review-photos', '00000000-0000-4000-8000-00000000000b/loboc-river-cruise/1.jpg'); assert false, 'review photo as someone else';
+  exception when insufficient_privilege then null; end;
+
   perform set_config('request.jwt.claims', b, true);
+  assert (select count(*) from storage.objects where bucket_id = 'review-photos') = 0, 'can list others'' files';
   update public.profiles set bio = 'hacked' where id = '00000000-0000-4000-8000-00000000000a';
   get diagnostics n = row_count; assert n = 0, 'can edit others'' profile';
   update public.reviews set body = 'hacked' where user_id = '00000000-0000-4000-8000-00000000000a';
@@ -59,6 +73,23 @@ begin
   exception when insufficient_privilege then null; end;
   begin perform 1 from public.hearts; assert false, 'visitor can read hearts';
   exception when insufficient_privilege then null; end;
+  begin perform public.delete_my_account(); assert false, 'visitor can call delete account';
+  exception when insufficient_privilege then null; end;
+
+  -- delete my account: refused while the photo exists (a), then removes only the caller (b)
+  perform set_config('role', 'authenticated', true), set_config('request.jwt.claims', a, true);
+  begin perform public.delete_my_account(); assert false, 'account deleted but photo left behind';
+  exception when raise_exception then null; end;
+  perform set_config('request.jwt.claims', b, true);
+  insert into public.reviews (spot_id, stars) values ('chocolate-hills', 3);
+  insert into public.hearts (spot_id) values ('chocolate-hills');
+  perform public.delete_my_account();
+  perform set_config('role', 'postgres', true);
+  assert not exists (select 1 from auth.users where id = '00000000-0000-4000-8000-00000000000b'), 'sign-in deleted';
+  assert not exists (select 1 from public.profiles where id = '00000000-0000-4000-8000-00000000000b'), 'profile deleted';
+  assert not exists (select 1 from public.reviews where user_id = '00000000-0000-4000-8000-00000000000b'), 'reviews deleted';
+  assert not exists (select 1 from public.hearts where user_id = '00000000-0000-4000-8000-00000000000b'), 'hearts deleted';
+  assert exists (select 1 from public.reviews where user_id = '00000000-0000-4000-8000-00000000000a'), 'other people keep their reviews';
   perform set_config('role', 'postgres', true);
 end $$;
 rollback;

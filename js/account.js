@@ -2,7 +2,7 @@
 // The key below is meant to be public; supabase/schema.sql decides who may read or change what.
 import { $, toast, esc, avatar } from './ui.js';
 
-const PROJECT = 'https://ayujokmvfvlniduuwkoo.supabase.co';
+export const PROJECT = 'https://ayujokmvfvlniduuwkoo.supabase.co';
 const KEY = 'sb_publishable_mbYkxIxU-X9YIhYjmVKaNQ_3bbpsjC4';
 
 // Downloaded (about 58 KB) only when first needed: someone is signed in, signs in, or opens a card or profile.
@@ -43,7 +43,7 @@ function render() {
     return;
   }
   box.innerHTML = `<details><summary class="acct-photo" aria-label="Your account"></summary>
-    <div class="acct-menu"><b></b><small>${esc(me.email || '')}</small><a class="btn-text" href="profile.html">My profile</a><button class="btn-text" type="button">Sign out</button></div></details>`;
+    <div class="acct-menu"><b></b><small>${esc(me.email || '')}</small><a class="btn-text" href="profile.html">My profile</a><a class="btn-text" href="privacy.html">Privacy</a><button class="btn-text" type="button">Sign out</button></div></details>`;
   box.querySelector('button').onclick = async () => {
     const { error } = await (await db()).auth.signOut({ scope: 'local' });
     if (error) toast('Could not sign out. Please try again.');

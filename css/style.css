@@ -363,6 +363,21 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 .stars input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .stars label:has(:focus-visible) { outline: 3px solid #e8a33d; border-radius: 4px; }
 .rev-form textarea { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font: 400 1rem/1.5 var(--font-body); resize: vertical; }
+.rev-add, .rev-photos { display: flex; flex-wrap: wrap; gap: 8px; }
+.rev-photos { margin-top: 8px; }
+.rev-thumb, .rev-pick, .rev-photos button { position: relative; width: 72px; height: 72px; border-radius: 8px; }
+.rev-photos button { padding: 0; border: 0; background: var(--bg); cursor: zoom-in; overflow: hidden; }
+.rev-thumb img, .rev-photos img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+.rev-thumb button { position: absolute; top: 3px; right: 3px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: rgba(10,30,34,.6); color: #fff; font-size: 1rem; line-height: 1; cursor: pointer; }
+.rev-pick { display: grid; place-content: center; justify-items: center; gap: 0; border: 1.5px dashed var(--muted); font-size: .78rem; font-weight: 600; cursor: pointer; }
+.rev-pick b { font-size: 1.3rem; line-height: 1; }
+.rev-pick:hover { border-color: var(--accent); color: var(--accent); }
+.rev-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.rev-pick:has(:focus-visible) { outline: 3px solid #e8a33d; }
+.photo-view { padding: 0; border: 0; background: none; max-width: 96vw; max-height: 94vh; }
+.photo-view::backdrop { background: rgba(10,20,24,.85); }
+.photo-view button { display: block; padding: 0; border: 0; background: none; cursor: zoom-out; }
+.photo-view img { display: block; max-width: 96vw; max-height: 94vh; border-radius: 8px; }
 .revs { list-style: none; margin: 0; padding: 0; }
 .revs li { padding: 12px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .revs small { color: var(--muted); }
@@ -390,6 +405,13 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 .profile input:not([type=file]) { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); font: 400 1rem var(--font-body); }
 .profile .revs p { margin: 4px 0 0; white-space: pre-line; }
 .profile .revs a { color: var(--fg); }
+.btn-danger, .btn-danger:hover { background: #b3261e; }
+.btn-danger { margin-top: 12px; }
+.btn-danger:disabled { opacity: .5; cursor: default; }
+.privacy { gap: 10px; }
+.privacy p, .privacy ul { margin: 0; max-width: 68ch; }
+.privacy ul { padding-left: 20px; display: grid; gap: 6px; }
+.privacy h2 { margin-top: 18px; }
 
 /* ---------- phones (desktop unchanged) ---------- */
 a, button { touch-action: manipulation; } /* no double-tap zoom wait on taps */
