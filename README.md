@@ -11,16 +11,17 @@ An interactive tourism and cultural heritage map of Bohol, Philippines.
 - **Zoom on pins:** clicking a pin zooms the map in a little on that spot; closing the card (×, Esc or clicking outside) flies the map back to where it was
 - **Spot cards with photos:** 23 of 28 spots show a photo of the place (Wikimedia Commons, each credited on the card; sources in `images/spots/credits. While the photo downloads, the card header shows the same light shimmer as the home page, with just a few softly pulsing grey bars (type, name, description, distance, rain); when the photo is ready it blurs up into view and the text fades in (no scrollbar flash).json`). The 5 with no free photo show an illustrated header with their icon.
 - **History and Read more:** each spot card has a short history and name origin; *Read more* opens a longer text from the place's Wikipedia article (or its town's, when the spot has no article of its own), credited and linked (CC BY-SA 4.0). Refresh it with `node scripts/wiki-history.mjs`.
+- **Place card:** one short sentence, the distance from where you are (hidden when location is off) and the chance of rain on one small line, then a row of equal buttons (*Navigate*, *Route*, *360° view*, *Like*). *Reviews* and *History and name* are fold-out rows, closed at first; the Reviews row shows the average rating. When you write a review, the text box appears only after you tap a star.
 - **Chance of rain** for each spot for the next 12 hours (Open-Meteo, no API key)
 - **Weather badge** (starts bottom-right; drag it anywhere like a chat head, it snaps to the nearest side and remembers where you left it): the icon follows the current sky (sun, moon, partly cloudy, cloudy, rain, thunderstorm) with the temperature; hover or tap it for the chance of rain now, in the next 3 hours and for the rest of today. Shows Tagbilaran until your location is known, then "Near you".
-- **My location (GPS, asked automatically when the site opens):** blue dot, distances from where you stand, and the weather badge switches to your location. Your location stays in your browser.
-- **Directions:** each spot has *Preview route* (road route, distance and drive time on the map, from GraphHopper, OpenStreetMap roads; the line follows you and redraws from where you are every 150 m you move) and *Navigate* (opens Google Maps for live turn-by-turn). Zoom in close to see real streets.
+- **My location (GPS, asked automatically when the site opens):** blue dot, distances from where you stand (no distances are shown when location is off), and the weather badge switches to your location. Your location stays in your browser.
+- **Directions:** each spot has *Route* (road route, distance and drive time on the map, from GraphHopper, OpenStreetMap roads; the line follows you and redraws from where you are every 150 m you move) and *Navigate* (opens Google Maps for live turn-by-turn). Zoom in close to see real streets.
 - **Accounts, hearts and reviews:** visitors can browse everything without an account. After **Sign in** (top bar, Google) they can heart a place and leave one star review per place, then edit or delete it. Each place card shows the number of hearts, the average rating and the newest 30 reviews. Signing in brings you back to the place you were looking at, and the top bar then shows your profile photo in a circle, or your first letter if you have no photo (click it for **My profile** and **Sign out**). Only a short name ("Ana C.") is public; emails and who hearted what stay private. Stored in Supabase (free plan). **For now only the project owner's Gmail can sign in:** the Google app is in Testing mode until it is published (see below). Still to come: privacy page, delete my account, comments, saved places, report button and email sign-up.
 - **Profiles:** every visitor who signs in gets a profile page (`profile.html`) with their photo, name, a short bio (up to 160 characters), their reviews and how many places they hearted. Click a name on a review to open it, or **My profile** in the account menu to edit your own: change the name and bio, upload a photo (it is cropped to a square and shrunk to 256 px on your phone before upload, so it is only a few KB), go back to your Google photo, or remove it. Photos may only come from Google or this site's own storage, and people can only change their own profile and photo.
 - **360° views:** 12 spots open a Google Maps 360° view inside the site (free embed, no key). 4 are walkable with arrows (Bilar forest, Loboc River, Bee Farm, Tagbilaran plaza); 8 are look-around visitor photos, credited inside each view. Your own walk-throughs in `js/tours.js` replace them (see TOURS.md).
 - **Background music (home page only):** "Kaanindot Sa Candijay" (0:47–1:30) and "Bagani" by Roel Rostata (from the chorus at 1:19 to the end), played in shuffled order while the hero video is on the screen. It starts on the first tap or key press (browsers block sound before that), fades out in about a second when the video is scrolled off the screen, and fades back in when you scroll up to it. It also pauses when you switch tabs or lock your phone. There is no music button: scrolling past the video turns it off (`js/music.js`, files in `music/`).
 - **Fonts:** Inter Tight for headings, Figtree for text (Google Fonts).
-- **Speed:** spot photos are 960 px wide and compressed (about 3.5 MB in all, down from 4.9 MB); the background music downloads only when it starts playing; the longer Wikipedia text (66 KB) downloads only when you open a History section; photos and music are cached by the browser so return visits load faster.
+- **Speed:** spot photos are 960 px wide and compressed (about 3.5 MB in all, down from 4.9 MB); the background music downloads only when it starts playing; the longer Wikipedia text (66 KB) downloads only when you open a History section; photos and music are cached by the browser so return visits load faster. The map code loads on the home page only when you scroll near the map preview, and the login code (about 58 KB) only when it is needed. The hero video pauses while it is off the screen. The island drawing has no shadow effects, so the map moves more smoothly on phones.
 
 BSCS 3B — Bohol Island State University.
 
@@ -32,7 +33,7 @@ No build step: plain HTML, CSS and ES modules, plus one Vercel function.
 |---|---|
 | `index.html`, `js/home.js` | Home page: hero video, Top places, map preview |
 | `map.html`, `js/map.js` | Map page: pins, place card, search list, your location |
-| `js/route.js` | Preview route (asks `/api/route`, draws the road, redraws as you move) |
+| `js/route.js` | Route button (asks `/api/route`, draws the road, redraws as you move) |
 | `js/tour.js` | 360° viewer (Google Maps views and our own walk-throughs) |
 | `js/sheet.js` | Phones: drag the place card down by its handle to close it |
 | `js/account.js` | Google sign-in (Supabase) and the account button in the top bar |
@@ -43,6 +44,7 @@ No build step: plain HTML, CSS and ES modules, plus one Vercel function.
 | `js/weather.js`, `js/rain.js` | Draggable weather badge and the Open-Meteo forecast |
 | `js/music.js`, `js/intro.js` | Background music and the intro screen |
 | `js/ui.js` | Small shared helpers (`$`, `toast`, `esc`) |
+| `js/location.js` | Your location (GPS or Wi-Fi), shared by the home and map pages |
 | `js/lib.js` | Pure logic with tests: distances, rain summary, route parsing, links |
 | `js/spots.js`, `history.js`, `history-more.js`, `views.js`, `tours.js` | Data |
 | `api/route.js` | Vercel function: GraphHopper road routes, key kept on the server |
@@ -64,11 +66,11 @@ npm test
 ## Add your own 360° photos
 See [TOURS.md](TOURS.md).
 
-## Routing key (for Preview route)
+## Routing key (for the Route button)
 1. Sign up free at https://graphhopper.com/dashboard/#/signup, then open **API Keys** in the dashboard and copy your key.
 2. In Vercel: Project → Settings → Environment Variables → add `GRAPHHOPPER_API_KEY` = your key, then redeploy.
 
-The key stays on the server (`api/route.js`); the page never sees it. Without a key, *Preview route* says it's unavailable and *Navigate* still works. Locally, `python -m http.server` can't run the route function; use `npx vercel dev` with the key in a `.env.local` file to test it.
+The key stays on the server (`api/route.js`); the page never sees it. Without a key, *Route* says it's unavailable and *Navigate* still works. Locally, `python -m http.server` can't run the route function; use `npx vercel dev` with the key in a `.env.local` file to test it.
 
 ## Accounts and reviews (Supabase)
 1. Create a Supabase project and run `supabase/schema.sql`, then `supabase/profiles.sql` (bios, photos and the `avatars` storage bucket), once each in its **SQL Editor**. Then run `supabase/rules-test.sql`: it should answer "all rules OK" (it undoes everything it adds).

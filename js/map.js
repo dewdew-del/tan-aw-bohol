@@ -11,7 +11,8 @@ import { dragToClose } from './sheet.js';
 import { showSocial } from './social.js';
 import { loadRain } from './rain.js';
 import { weatherAt } from './weather.js';
-import { createBoholMap, islandBounds, spotIcon, meIcon, watchLocation, ICONS } from './basemap.js';
+import { createBoholMap, islandBounds, spotIcon, meIcon, ICONS } from './basemap.js';
+import { watchLocation } from './location.js';
 
 const L = window.L;
 const TAGBILARAN = { lat: 9.6539, lon: 123.866, name: 'Tagbilaran City' };
@@ -43,12 +44,12 @@ for (const s of spots) {
 // ---------- search + list ----------
 $('search').addEventListener('input', renderList);
 
-// distances start from the visitor's location when we have it, otherwise Tagbilaran
-const fromPoint = () => me ? { ...me, name: 'you' } : TAGBILARAN;
+const inBohol = p => !!p && islandBounds.pad(0.05).contains([p.lat, p.lon]);
+const fromPoint = () => inBohol(me) ? me : TAGBILARAN; // where Route starts
+const fromYou = s => me ? `${Math.round(roadKm(haversineKm(me, s)))} km from you` : ''; // no location, no distance
 
 function renderList() {
   const q = $('search').value.trim().toLowerCase();
-  const from = fromPoint();
   const shown = spots.filter(s =>
     (!q || (s.name + ' ' + s.type + ' ' + s.desc).toLowerCase().includes(q)));
   for (const s of spots) {
@@ -59,7 +60,7 @@ function renderList() {
   }
   $('count').textContent = `(${shown.length})`;
   $('list').innerHTML = shown.map(s => {
-    const km = from && from.id !== s.id ? `${roadKm(haversineKm(from, s))} km` : '';
+    const km = me ? `${roadKm(haversineKm(me, s))} km` : ''; // no location, no distance
     return `<li><button type="button" data-id="${s.id}" class="${s === selected ? 'on' : ''}"><span>${s.name}${tours[s.id] || views[s.id] ? '<span class="badge360">360°</span>' : ''}</span><small>${km}</small></button></li>`;
   }).join('') || '<li class="meta">No spots match.</li>';
 }
@@ -95,7 +96,8 @@ function select(s, fly = false) {
   renderDetail(s);
   // remember the view from before the first card opened, so closing can go back to it
   if (!viewBefore) viewBefore = { center: map.getCenter(), zoom: map.getZoom() };
-  const z = fly ? 11.5 : Math.min(map.getZoom() + 1.5, 13); // zoom in a little on the pin
+  const now = map.getZoom();
+  const z = fly ? 11.5 : Math.max(now, Math.min(now + 1.5, 13)); // zoom in a little on the pin, never out
   map.flyTo(pinView(s, z), z, { duration: fly ? 0.8 : 0.6 });
   renderList();
 }
@@ -132,11 +134,16 @@ function readMore(s, historyMore) {
     </div>`;
 }
 
+// icons of the button row on the place card
+const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ACT = {
+  nav: svg('<path d="M21 3 3 10.5l7.5 3L13.5 21z"/>'),
+  route: svg('<circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><path d="M8.5 18.5H15a3.25 3.25 0 0 0 0-6.5H9a3.25 3.25 0 0 1 0-6.5h6.5"/>'),
+  look: svg('<ellipse cx="12" cy="12" rx="9.5" ry="4"/><path d="M12 2.5c2.3 2.6 3.5 5.8 3.5 9.5s-1.2 6.9-3.5 9.5c-2.3-2.6-3.5-5.8-3.5-9.5s1.2-6.9 3.5-9.5z"/>'),
+  heart: svg('<path d="M12 20.5C5.5 16 3 12.7 3 9.2A4.7 4.7 0 0 1 12 7a4.7 4.7 0 0 1 9 2.2c0 3.5-2.5 6.8-9 11.3z"/>'),
+};
 function renderDetail(s) {
-  const from = fromPoint();
-  const km = from && from.id !== s.id ? roadKm(haversineKm(from, s)) : null;
   const bg = s.img ? `background-image:linear-gradient(180deg,rgba(10,30,34,0) 40%,rgba(10,30,34,.78)),url('${s.img}')` : '';
-  const social = $('social')?.dataset.spot === s.id ? $('social') : null; // same card drawn again: keep a half-written review
   $('detail').hidden = $('backdrop').hidden = false;
   $('detail').innerHTML = `
     <div class="grab" aria-hidden="true"></div>
@@ -149,19 +156,19 @@ function renderDetail(s) {
     </header>
     <div class="body">
       <p class="lede">${s.desc.split('. ')[0].replace(/\.$/, '')}.</p>
-      <dl class="specs">
-        ${km != null ? `<div><dt>Distance</dt><dd>${Math.round(km)} km <small>from ${from.name.replace(' City', '')}</small></dd></div>` : ''}
-        <div><dt>Chance of rain today</dt><dd id="rain-val" aria-live="polite">…</dd></div>
-      </dl>
-      <div class="cta-row">
-        ${km != null ? `<a class="btn-solid" target="_blank" rel="noopener" href="${navLink(me ? null : from, s)}">Navigate</a>
-        <button class="btn-text" type="button" id="show-route">Preview route</button>` : ''}
-        ${tours[s.id] || views[s.id] ? `<button class="btn-text" type="button" id="walk">${tours[s.id] || views[s.id].walk ? 'Walk around in 360°' : 'Look around in 360°'}</button>` : ''}
+      <p class="meta"><span id="km">${fromYou(s)}</span><span id="rain-val" aria-live="polite">Checking rain…</span></p>
+      <div class="acts">
+        <a class="act main" target="_blank" rel="noopener" href="${navLink(null, s)}">${ACT.nav}Navigate</a>
+        <button class="act" type="button" id="show-route">${ACT.route}<span>Route</span></button>
+        ${tours[s.id] || views[s.id] ? `<button class="act" type="button" id="walk">${ACT.look}${tours[s.id] || views[s.id].walk ? '360° walk' : '360° view'}</button>` : ''}
+        <button class="act heart" type="button" id="heart" aria-pressed="false">${ACT.heart}<span>Like</span></button>
       </div>
-      ${spotHistory[s.id] ? `<details class="hist"><summary>History and name</summary><p>${spotHistory[s.id]}</p></details>` : ''}
-      <section id="social" class="social" data-spot="${s.id}" aria-label="Hearts and reviews"></section>
+      <div class="accs">
+        <details class="acc" id="social" data-spot="${s.id}"><summary>Reviews <span class="acc-side"></span></summary><div class="social"></div></details>
+        ${spotHistory[s.id] ? `<details class="acc hist" id="history"><summary>History and name</summary><p>${spotHistory[s.id]}</p></details>` : ''}
+      </div>
     </div>`;
-  if (social) $('social').replaceWith(social); else showSocial($('social'), s.id);
+  showSocial($('social'), $('heart'), s.id);
   // loading shimmer on the header until the photo has downloaded, then show it
   $('detail').classList.remove('fade-in');
   $('detail').classList.toggle('loading', !!s.img); // reset if the last card was still loading
@@ -173,7 +180,7 @@ function renderDetail(s) {
     if (img.complete) show();
   }
   // the longer Wikipedia text (66 KB) is only downloaded the first time someone opens a History section
-  document.querySelector('#detail .hist')?.addEventListener('toggle', async e => {
+  $('history')?.addEventListener('toggle', async e => {
     const hist = e.currentTarget;
     if (!hist.open || hist.dataset.more) return;
     hist.dataset.more = '1';
@@ -183,18 +190,19 @@ function renderDetail(s) {
     } catch { delete hist.dataset.more; } // offline: try again next time it is opened
   });
   $('close-detail').onclick = closeDetail;
-  $('show-route')?.addEventListener('click', () => routes.showRoute(from, s));
+  $('show-route').addEventListener('click', () => routes.showRoute(fromPoint(), s));
   if (tours[s.id] || views[s.id]) $('walk').onclick = () => openTour(s);
   loadRain(s).then(sum => {
     if (selected !== s) return;
-    $('rain-val').innerHTML = sum ? `${sum.todayMax}%${sum.todayMax >= 50 ? ' <small>bring an umbrella</small>' : ''}` : '<small>unavailable</small>';
+    $('rain-val').innerHTML = sum ? `${sum.todayMax}% chance of rain` : 'Rain forecast unavailable';
   });
 }
 
-const routes = createRoutes({ map, selected: () => selected, me: () => me, closeDetail });
+const routes = createRoutes({ map, selected: () => selected, closeDetail });
 
 // ---------- search panel (hidden until asked for) ----------
 $('search-toggle').addEventListener('click', () => {
+  renderList(); // fresh distances
   $('tools').hidden = false; $('search-toggle').hidden = true; $('search').focus();
 });
 function closeSearch() { $('tools').hidden = true; $('search-toggle').hidden = false; }
@@ -202,20 +210,31 @@ $('tools-close').addEventListener('click', closeSearch);
 
 // ---------- location ----------
 let meMarker = null;
+let centred = false; // go to the visitor once, unless they already started using the map
+for (const ev of ['pointerdown', 'wheel']) map.getContainer().addEventListener(ev, () => { centred = true; }, { once: true, passive: true });
+const showKm = () => { if (selected) $('km').textContent = fromYou(selected); }; // only the number: redrawing the card made it flash
 watchLocation(p => {
   const first = !me;
   me = p;
   if (!meMarker) meMarker = L.marker([me.lat, me.lon], { icon: meIcon(), zIndexOffset: 2000 }).addTo(map).bindTooltip('You are here');
   else meMarker.setLatLng([me.lat, me.lon]);
   if (first) {
-    if (!selected) map.flyTo([me.lat, me.lon], 11);
-    renderList(); if (selected) renderDetail(selected);
+    if (!selected && !centred && inBohol(me)) map.flyTo([me.lat, me.lon], 11);
+    centred = true;
+    renderList();
   }
-  routes.follow(me);
+  showKm();
+  if (inBohol(me)) routes.follow(me);
   weatherAt(me);
-}, toast);
+}, msg => {
+  toast(msg);
+  if (!me) return;
+  // location was turned off while the page was open: drop the dot and the distances
+  me = null; meMarker.remove(); meMarker = null;
+  renderList(); showKm();
+});
 
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !closeTour()) closeDetail(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || closeTour()) return; $('tools').hidden ? closeDetail() : closeSearch(); });
 
 renderList();
 // map.html#chocolate-hills opens that spot (used by the home page's photo panels)

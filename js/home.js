@@ -5,17 +5,19 @@ import { views } from './views.js';
 import { weatherAt } from './weather.js';
 import { $, toast } from './ui.js';
 import './account.js';
-import { createBoholMap, islandBounds, spotIcon, meIcon, watchLocation } from './basemap.js';
-
-const L = window.L;
+import { watchLocation } from './location.js';
 
 // hero video: show the still poster instead for people who turned off motion or save mobile data
+const video = $('hero-video');
 if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) {
-  const v = $('hero-video'); v.removeAttribute('autoplay'); v.preload = 'none'; v.pause();
-} else if ($('intro')) {
-  // hold the video on its first frame until the intro screen fades out
-  const v = $('hero-video'); v.pause(); v.currentTime = 0;
-  addEventListener('intro-done', () => v.play().catch(() => {}), { once: true });
+  video.removeAttribute('autoplay'); video.preload = 'none'; video.pause();
+} else {
+  // hold the first frame until the intro screen fades out, and rest while scrolled off the screen
+  let ready = !$('intro'), inView = true;
+  const update = () => { if (ready && inView) video.play().catch(() => {}); else video.pause(); };
+  if (!ready) { video.currentTime = 0; addEventListener('intro-done', () => { ready = true; update(); }, { once: true }); }
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { inView = es.at(-1).isIntersecting; update(); }).observe(video);
+  update();
 }
 
 // ---------- top places (each opens that spot on the map page) ----------
@@ -26,8 +28,14 @@ $('panels').innerHTML = [...TOP.map(id => spots.find(s => s.id === id)), ...rest
 
 // ---------- map preview (not draggable; the whole card links to the map page) ----------
 // built only when the visitor scrolls near it, so the top place photos get the connection first
-let map = null, me = null;
-function buildMap() {
+let base = null, map = null, me = null;
+const LEAFLET = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min';
+// first in <head>, so css/style.css still wins over Leaflet's own styles
+const load = (tag, props) => new Promise((onload, onerror) => document.head.prepend(Object.assign(document.createElement(tag), { ...props, onload, onerror })));
+async function buildMap() {
+  await Promise.all([load('link', { rel: 'stylesheet', href: LEAFLET + '.css' }), load('script', { src: LEAFLET + '.js' })]);
+  base = await import('./basemap.js'); // needs Leaflet to be there
+  const { createBoholMap, islandBounds, spotIcon } = base, L = window.L;
   map = createBoholMap('preview-map', { interactive: false });
   const fit = () => map.fitBounds(islandBounds, { padding: [16, 16], animate: false });
   fit();
@@ -36,14 +44,14 @@ function buildMap() {
   if (me) showMe(me);
 }
 if ('IntersectionObserver' in window) {
-  const mio = new IntersectionObserver(es => { if (es[0].isIntersecting) { mio.disconnect(); buildMap(); } }, { rootMargin: '600px 0px' });
+  const mio = new IntersectionObserver(es => { if (es[0].isIntersecting) { mio.disconnect(); buildMap().catch(() => {}); } }, { rootMargin: '600px 0px' });
   mio.observe($('preview-map'));
-} else buildMap();
+} else buildMap().catch(() => {}); // offline: the card still links to the map page
 
 // ---------- location: blue dot on the preview + weather badge ----------
 let meMarker = null;
 function showMe(p) {
-  if (!meMarker) meMarker = L.marker([p.lat, p.lon], { icon: meIcon(), interactive: false, zIndexOffset: 2000 }).addTo(map);
+  if (!meMarker) meMarker = window.L.marker([p.lat, p.lon], { icon: base.meIcon(), interactive: false, zIndexOffset: 2000 }).addTo(map);
   else meMarker.setLatLng([p.lat, p.lon]);
 }
 watchLocation(p => {

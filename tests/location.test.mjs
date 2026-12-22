@@ -1,9 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-
-// basemap.js needs Leaflet on window at import time; a stub is enough for watchLocation.
-globalThis.window = { L: { latLngBounds: () => ({}) } };
-const { watchLocation } = await import('../js/basemap.js');
+import { watchLocation } from '../js/location.js';
 
 // Fake geolocation: each watchPosition call gets the next scripted result.
 function fakeGeo(script) {
@@ -42,4 +39,21 @@ test('permission denied does not retry', async () => {
   await tick();
   assert.equal(calls.length, 1);
   assert.match(msgs[0], /Location is off/);
+});
+
+test('location lost after a fix is reported, and keeps watching so it can come back', () => {
+  let ok, fail, cleared = 0;
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { geolocation: {
+    watchPosition(o, f) { ok = o; fail = f; return 1; }, clearWatch() { cleared++; },
+  } } });
+  const seen = [], msgs = [];
+  watchLocation(p => seen.push(p), m => msgs.push(m));
+  const fix = { coords: { latitude: 9.65, longitude: 123.86 } };
+  ok(fix); fail({ code: 3 });
+  assert.equal(msgs.length, 0); // a slow GPS moment is not "off"
+  fail({ code: 2 });
+  assert.equal(msgs.length, 1);
+  assert.equal(cleared, 0);
+  ok(fix);
+  assert.equal(seen.length, 2);
 });

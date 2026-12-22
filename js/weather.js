@@ -99,6 +99,9 @@ let last = 0;
 export function weatherAt(p) {
   if (Date.now() - last < 10 * 60 * 1000) return;
   last = Date.now();
-  usingGps = true;
-  loadRain(p).then(sum => render(sum, 'Near you'));
+  loadRain(p).then(sum => {
+    if (!sum) { last = 0; return; } // failed: keep the Tagbilaran weather and try again with the next fix
+    usingGps = true;
+    render(sum, 'Near you');
+  });
 }

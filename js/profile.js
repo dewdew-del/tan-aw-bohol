@@ -28,7 +28,7 @@ async function load() {
     box.querySelector('button').onclick = signIn;
     return;
   }
-  const sb = await db;
+  const sb = await db();
   const [p, reviews, hearts] = (await Promise.all([
     sb.from('profiles').select('id,name,bio,avatar_url').eq('id', id).maybeSingle(),
     sb.from('reviews').select('spot_id,stars,body,created_at').eq('user_id', id).order('created_at', { ascending: false }),
@@ -99,4 +99,3 @@ async function load() {
 
 const show = () => load().catch(() => { $('profile').innerHTML = '<p class="note">This profile is unavailable right now.</p>'; });
 onUser(show); // runs once the sign-in state is known, and again on sign in or out
-db.catch(show); // supabase-js couldn't load: say so instead of loading forever
