@@ -16,6 +16,10 @@ begin
 
   perform set_config('role', 'authenticated', true), set_config('request.jwt.claims', a, true);
   insert into public.hearts (spot_id) values ('loboc-river-cruise');
+  insert into public.visits (spot_id) values ('loboc-river-cruise');
+  assert (select count(*) from public.visits) = 1, 'can see own visits';
+  begin insert into public.visits (user_id, spot_id) values ('00000000-0000-4000-8000-00000000000b', 'chocolate-hills'); assert false, 'can add a visit as someone else';
+  exception when insufficient_privilege then null; end;
   insert into public.reviews (spot_id, stars, body) values ('loboc-river-cruise', 5, 'Nindot!');
   update public.reviews set stars = 4 where spot_id = 'loboc-river-cruise';
   get diagnostics n = row_count; assert n = 1, 'can edit own review';
@@ -64,6 +68,9 @@ begin
   delete from public.hearts;
   get diagnostics n = row_count; assert n = 0, 'can delete others'' hearts';
   assert (select count(*) from public.hearts) = 0, 'can see others'' hearts';
+  delete from public.visits;
+  get diagnostics n = row_count; assert n = 0, 'can delete others'' visits';
+  assert (select count(*) from public.visits) = 0, 'can see others'' visits';
   insert into public.reports (review_id, reason) select id, 'photo' from public.reviews where user_id = '00000000-0000-4000-8000-00000000000a';
   insert into public.reports (profile_id, reason) values ('00000000-0000-4000-8000-00000000000a', 'spam');
   begin insert into public.reports (profile_id, reason) values ('00000000-0000-4000-8000-00000000000a', 'spam'); assert false, 'can report twice';
@@ -83,6 +90,8 @@ begin
   exception when insufficient_privilege then null; end;
   begin perform 1 from public.hearts; assert false, 'visitor can read hearts';
   exception when insufficient_privilege then null; end;
+  begin perform 1 from public.visits; assert false, 'visitor can read visits';
+  exception when insufficient_privilege then null; end;
   begin insert into public.reports (profile_id, reason) values ('00000000-0000-4000-8000-00000000000a', 'spam'); assert false, 'visitor can report';
   exception when insufficient_privilege then null; end;
   begin perform public.delete_my_account(); assert false, 'visitor can call delete account';
@@ -95,12 +104,14 @@ begin
   perform set_config('request.jwt.claims', b, true);
   insert into public.reviews (spot_id, stars) values ('chocolate-hills', 3);
   insert into public.hearts (spot_id) values ('chocolate-hills');
+  insert into public.visits (spot_id) values ('chocolate-hills');
   perform public.delete_my_account();
   perform set_config('role', 'postgres', true);
   assert not exists (select 1 from auth.users where id = '00000000-0000-4000-8000-00000000000b'), 'sign-in deleted';
   assert not exists (select 1 from public.profiles where id = '00000000-0000-4000-8000-00000000000b'), 'profile deleted';
   assert not exists (select 1 from public.reviews where user_id = '00000000-0000-4000-8000-00000000000b'), 'reviews deleted';
   assert not exists (select 1 from public.hearts where user_id = '00000000-0000-4000-8000-00000000000b'), 'hearts deleted';
+  assert not exists (select 1 from public.visits where user_id = '00000000-0000-4000-8000-00000000000b'), 'visits deleted';
   assert exists (select 1 from public.reviews where user_id = '00000000-0000-4000-8000-00000000000a'), 'other people keep their reviews';
   perform set_config('role', 'postgres', true);
 end $$;

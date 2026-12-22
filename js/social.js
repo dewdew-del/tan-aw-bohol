@@ -1,5 +1,6 @@
-// Hearts and star reviews on the place card.
+// Hearts, "Been here" marks and star reviews on the place card.
 import { toast, esc, avatar } from './ui.js';
+import { spots } from './spots.js';
 import { freeSlots } from './lib.js';
 import { reviewJpeg, photosHtml, photoUrl, MAX_PHOTOS } from './photos.js';
 import { db, user, onUser, signIn } from './account.js';
@@ -22,8 +23,8 @@ const formHtml = mine => `<form class="rev-form">
 
 const reviewHtml = (r, spotId) => `<li><a class="who" href="profile.html?u=${r.user_id}">${avatar(r.profiles)}<b>${esc(r.profiles.name)}</b></a> ${starsText(r.stars)} <small>${day(r.created_at)}</small>${r.body ? `<p>${esc(r.body)}</p>` : ''}${photosHtml(r, r.user_id, spotId)}${r.user_id === user()?.id ? '' : reportHtml('review', r.id)}</li>`;
 
-// fills the Reviews row (`el`) and the heart button of one place
-export function showSocial(el, heartBtn, spotId) {
+// fills the Reviews row (`el`), the heart button and the "Been here" row of one place
+export function showSocial(el, heartBtn, beenBtn, spotId) {
   const box = el.querySelector('.social'), side = el.querySelector('.acc-side');
   box.innerHTML = '<p class="note">Loading reviews…</p>';
 
@@ -40,17 +41,22 @@ export function showSocial(el, heartBtn, spotId) {
     const me = user();
     const sb = await db();
     // shortcut: shows the newest 30 reviews, add paging when a place gets more
-    const [stats, reviews, heart, own] = (await Promise.all([
+    const [stats, reviews, heart, own, visits] = (await Promise.all([
       sb.rpc('spot_stats', { spot: spotId }).single(),
       sb.from('reviews').select('id,user_id,stars,body,photos,created_at,profiles(name,avatar_url)').eq('spot_id', spotId).order('created_at', { ascending: false }).limit(30),
       me ? sb.from('hearts').select('spot_id').eq('spot_id', spotId).maybeSingle() : { data: null },
       me ? sb.from('reviews').select('id,stars,body,photos').eq('spot_id', spotId).eq('user_id', me.id).maybeSingle() : { data: null },
+      me ? sb.from('visits').select('spot_id') : { data: [] },
     ])).map(must);
     if (me?.id !== user()?.id) return; // signed in or out meanwhile: the newer load fills the card
 
     side.innerHTML = stats.reviews ? `<b>★ ${Number(stats.stars).toFixed(1)}</b> (${stats.reviews})` : 'None yet';
     heartBtn.setAttribute('aria-pressed', !!heart);
     heartBtn.querySelector('span').textContent = (heart ? 'Liked' : 'Like') + (stats.hearts ? ` · ${stats.hearts}` : '');
+    const been = visits.some(v => v.spot_id === spotId);
+    beenBtn.setAttribute('aria-pressed', been);
+    beenBtn.firstChild.data = been ? 'You’ve been here ' : 'Been here? ';
+    beenBtn.querySelector('.acc-side').textContent = visits.length ? `${visits.length} of ${spots.length} places` : 'Tap to mark it';
     // the text box and Post button appear once a star is picked (css .rev-more)
     box.innerHTML = `
       ${!me ? '<button class="btn-text" type="button" data-signin>Sign in to write a review</button>'
@@ -60,6 +66,9 @@ export function showSocial(el, heartBtn, spotId) {
     heartBtn.onclick = () => !me ? signIn() : change(sb => heart
       ? sb.from('hearts').delete().eq('spot_id', spotId).eq('user_id', me.id)
       : sb.from('hearts').insert({ spot_id: spotId }));
+    beenBtn.onclick = () => !me ? signIn() : change(sb => been
+      ? sb.from('visits').delete().eq('spot_id', spotId).eq('user_id', me.id)
+      : sb.from('visits').insert({ spot_id: spotId }));
     el.querySelector('[data-signin]')?.addEventListener('click', signIn);
     el.querySelector('[data-delete]')?.addEventListener('click', () => {
       if (confirm('Delete your review?')) change(async sb => {

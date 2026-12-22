@@ -186,12 +186,13 @@ function renderDetail(s) {
         <button class="act heart" type="button" id="heart" aria-pressed="false">${ACT.heart}<span>Like</span></button>
       </div>
       <div class="accs">
+        <button class="been" id="been" type="button" aria-pressed="false">Been here? <span class="acc-side"></span><i aria-hidden="true">✓</i></button>
         ${visitHtml(s)}
         <details class="acc" id="social" data-spot="${s.id}"><summary>Reviews <span class="acc-side"></span></summary><div class="social"></div></details>
         ${spotHistory[s.id] ? `<details class="acc hist" id="history"><summary>History and name</summary><p>${spotHistory[s.id]}</p></details>` : ''}
       </div>
     </div>`;
-  showSocial($('social'), $('heart'), s.id);
+  showSocial($('social'), $('heart'), $('been'), s.id);
   // loading shimmer on the header until the photo has downloaded, then show it
   $('detail').classList.remove('fade-in');
   $('detail').classList.toggle('loading', !!s.img); // reset if the last card was still loading

@@ -21,16 +21,19 @@ async function load() {
     return;
   }
   const sb = await db();
-  const [p, reviews, hearts, liked] = (await Promise.all([
+  const [p, reviews, hearts, liked, visits] = (await Promise.all([
     sb.from('profiles').select('id,name,bio,avatar_url').eq('id', id).maybeSingle(),
     sb.from('reviews').select('spot_id,stars,body,photos,created_at').eq('user_id', id).order('created_at', { ascending: false }),
     sb.rpc('profile_hearts', { person: id }),
     me?.id === id ? sb.from('hearts').select('spot_id') : { data: [] }, // the database only shows people their own
+    me?.id === id ? sb.from('visits').select('spot_id') : { data: [] },
   ])).map(must);
   if (!p) { box.innerHTML = '<h1>Profile not found</h1><p><a href="map.html">Back to the map</a></p>'; return; }
   const mine = me?.id === p.id;
   const google = me?.user_metadata?.avatar_url;
-  const saved = spots.filter(s => liked.some(h => h.spot_id === s.id));
+  const placesIn = rows => spots.filter(s => rows.some(r => r.spot_id === s.id));
+  const placeCards = list => `<ul class="saved">${list.map(s => `<li><a href="map.html#${s.id}">${s.img ? `<img src="${s.img}" alt="" loading="lazy">` : ''}<b>${esc(s.name)}</b></a></li>`).join('')}</ul>`;
+  const saved = placesIn(liked), been = placesIn(visits);
   document.title = `${p.name} · Tan-aw Bohol`;
 
   box.innerHTML = `
@@ -51,15 +54,19 @@ async function load() {
         <label>Bio <textarea name="bio" rows="3" maxlength="160" placeholder="A line about you (optional)">${esc(p.bio)}</textarea></label>
         <div class="cta-row"><button class="btn-solid">Save profile</button></div>
       </form></details>` : ''}
-    ${mine ? `<h2>Saved places</h2>
-    ${saved.length ? `<ul class="saved">${saved.map(s => `<li><a href="map.html#${s.id}">${s.img ? `<img src="${s.img}" alt="" loading="lazy">` : ''}<b>${esc(s.name)}</b></a></li>`).join('')}</ul>
+    ${mine ? `<h2>Places visited</h2>
+    <div class="trail"><b>${been.length} of ${spots.length}</b><progress max="${spots.length}" value="${been.length}" aria-label="Places visited"></progress></div>
+    ${been.length ? `${placeCards(been)}
+    <p class="note">Only you can see this list.</p>` : '<p class="note">Tap “Been here?” on a place to start. <a href="map.html">Open the map</a></p>'}
+    <h2>Saved places</h2>
+    ${saved.length ? `${placeCards(saved)}
     <p class="note">Only you can see this list.</p>` : '<p class="note">Tap Like on a place and it will be saved here. <a href="map.html">Open the map</a></p>'}` : ''}
     <h2>Reviews</h2>
     ${reviews.length ? `<ul class="revs">${reviews.map(r => `<li><a href="map.html#${r.spot_id}"><b>${esc(placeName[r.spot_id] || r.spot_id)}</b></a>
       <span class="stars-text" role="img" aria-label="${r.stars} out of 5 stars">${'★'.repeat(r.stars)}<i>${'★'.repeat(5 - r.stars)}</i></span>
       <small>${day(r.created_at)}</small>${r.body ? `<p>${esc(r.body)}</p>` : ''}${photosHtml(r, p.id, r.spot_id)}</li>`).join('')}</ul>` : '<p class="note">No reviews yet.</p>'}
     ${mine ? `<details class="hist"><summary>Delete my account</summary>
-      <p>This deletes your profile, photos, reviews and likes from Tan-aw Bohol. It can't be undone. Your Google account is not affected.</p>
+      <p>This deletes your profile, photos, reviews, likes and visited places from Tan-aw Bohol. It can't be undone. Your Google account is not affected.</p>
       <button class="btn-solid btn-danger" type="button" id="pf-delete">Delete my account</button></details>` : reportHtml('profile', p.id)}
     <p class="note"><a href="privacy.html">Privacy: what this site stores</a></p>`;
   if (!mine) return;
@@ -95,7 +102,7 @@ async function load() {
   $('pf-google')?.addEventListener('click', () => save(async () => { await setPhoto(google); await removeUpload(); }, 'Photo updated.'));
   $('pf-remove')?.addEventListener('click', () => save(async () => { await setPhoto(null); await removeUpload(); }, 'Photo removed.'));
   $('pf-delete').onclick = async e => {
-    if (!confirm('Delete your account, reviews, likes and photos? This cannot be undone.')) return;
+    if (!confirm('Delete your account, reviews, likes, visited places and photos? This cannot be undone.')) return;
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
