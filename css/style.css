@@ -63,7 +63,6 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 .drawer h3 { font-size: 1.5rem; }
 .drawer .tag { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-2); }
 .grab { display: none; }
-.drawer .x { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: #fff; color: var(--fg); font-size: 1.2rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 
 /* photo panels */
 .panels { max-width: 1100px; margin: 28px auto 0; padding: 0 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
@@ -166,7 +165,9 @@ label { font-size: .85rem; color: var(--muted); display: grid; gap: 4px; }
 
 /* ---------- spot popup, guidebook style ---------- */
 .drawer { border-radius: 10px; width: min(560px, calc(100% - 32px)); }
-.drawer .x { top: 12px; right: 12px; width: 34px; height: 34px; background: rgba(255,255,255,.92); box-shadow: none; }
+.drawer .x { position: absolute; top: 12px; right: 12px; z-index: 3; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(10,30,34,.38); color: #fff; font-size: 1.25rem; line-height: 1; cursor: pointer; transition: background .15s; } /* z-index: above the photo and the phone drag handle */
+.drawer .x::after { content: ''; position: absolute; inset: -6px; } /* easier to tap than it looks */
+.drawer .x:hover { background: rgba(10,30,34,.7); }
 .pop-credit { position: absolute; right: 12px; bottom: 6px; max-width: 70%; font-size: .62rem; color: rgba(255,255,255,.75); text-align: right; }
 .pop-head { position: relative; height: 260px; background-size: cover; background-position: center; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 22px 26px; color: #fff; }
 .pop-head .kicker { font: 600 .72rem var(--font-body); letter-spacing: .18em; text-transform: uppercase; color: #f6c36a; }
